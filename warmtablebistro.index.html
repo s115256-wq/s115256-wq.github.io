@@ -1,0 +1,3588 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>暖桌食光 · Warm Table Bistro</title>
+  <style>
+    :root {
+      --bg: #F7F2EB;
+      --card: #FDFBF7;
+      --beige: #ECE2D5;
+      --surface: #F4EDE2;
+      --border: #E5DACB;
+      --border-in: #EFE5D8;
+      --terra: #C85A32;
+      --terra-d: #A64420;
+      --terra-bg: #FDF0E8;
+      --forest: #2E5A44;
+      --forest-bg: #EEF6F1;
+      --crimson: #B9382C;
+      --crimson-bg: #FDEEEC;
+      --gold: #C89232;
+      --gold-bg: #FDF6E3;
+      --ink: #3A2E25;
+      --mid: #5E4F42;
+      --muted: #7A6B5D;
+      --espresso: #3A2B22;
+      --shadow: 0 6px 20px rgba(58, 46, 37, 0.06);
+      --serif: "Noto Serif TC", "Songti TC", Georgia, "Times New Roman", serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.45;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .hidden { display: none !important; }
+    .serif { font-family: var(--serif); }
+
+    /* 外層窄版置中容器，嚴格防止水平溢出 */
+    .app-shell {
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 96px;
+      overflow-x: hidden;
+    }
+
+    /* 頂部固定標頭與 6 步驟膠囊列 */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(253, 251, 247, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid #EAE0D5;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px 4px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--terra-bg);
+      border: 1.5px solid #EBC4B4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .step-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 8px 14px 12px;
+    }
+    .step-bar::-webkit-scrollbar { display: none; }
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      border: 1.5px solid #E2D7C8;
+      background: #FFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #6E5F52;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .step-pill .num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #EFE9E0;
+      color: #6E5F52;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .step-pill.done {
+      border-color: var(--forest);
+      background: #F2F7F4;
+      color: var(--forest);
+    }
+    .step-pill.done .num {
+      background: var(--forest);
+      color: #FFF;
+    }
+    .step-pill.active {
+      border-color: var(--terra);
+      background: var(--terra);
+      color: #FFF;
+      box-shadow: 0 3px 10px rgba(200, 90, 50, 0.25);
+    }
+    .step-pill.active .num {
+      background: #FFF;
+      color: var(--terra);
+    }
+
+    /* 主內容區 */
+    .main-area {
+      padding: 14px 12px 10px;
+      width: 100%;
+    }
+
+    /* 雙層暖框主卡片 (Step 1, 2, 3, 6 頂部) */
+    .bistro-frame {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 5px;
+      box-shadow: var(--shadow);
+    }
+    .bistro-inner {
+      border: 1px solid var(--border-in);
+      border-radius: 19px;
+      padding: 18px 14px;
+      background: var(--card);
+    }
+
+    /* 暖米色外層容器 (Step 4, Step 5 動漫擺盤, Step 6 真實餐盤) */
+    .beige-panel {
+      background: var(--beige);
+      border-radius: 24px;
+      padding: 16px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .step-kicker {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--terra);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .step-heading {
+      font-family: var(--serif);
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      color: var(--ink);
+    }
+    .step-sub {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+    .sec-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 14px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 通用網格與堆疊 */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+
+    /* 高對比選項卡 */
+    .opt-card {
+      background: #FFF;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 10px;
+      cursor: pointer;
+      transition: all 0.14s;
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+      width: 100%;
+    }
+    .opt-card.left { text-align: left; padding: 13px 14px; }
+    .opt-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 22px;
+      margin-bottom: 4px;
+      width: 100%;
+    }
+    .opt-card.center-top .opt-card-top { justify-content: flex-end; }
+    .sel-badge {
+      display: none;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #FFF;
+      background: var(--terra);
+      white-space: nowrap;
+    }
+    .opt-card.sel-terra {
+      border: 2.5px solid var(--terra);
+      background: var(--terra-bg);
+    }
+    .opt-card.sel-terra .sel-badge { display: inline-flex; background: var(--terra); }
+    .opt-card.sel-forest {
+      border: 2.5px solid var(--forest);
+      background: var(--forest-bg);
+    }
+    .opt-card.sel-forest .sel-badge { display: inline-flex; background: var(--forest); }
+
+    .opt-emoji { font-size: 24px; line-height: 1.2; margin-bottom: 4px; }
+    .opt-name { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+    .opt-desc { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    /* 膠囊按鈕 */
+    .pill-btn {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--mid);
+      cursor: pointer;
+      transition: all 0.14s;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .pill-btn.active-terra { border: 2px solid var(--terra); background: var(--terra-bg); color: var(--terra-d); }
+    .pill-btn.active-forest { border: 2px solid var(--forest); background: var(--forest-bg); color: var(--forest); }
+    .pill-btn.active-crimson { border: 2px solid var(--crimson); background: var(--crimson-bg); color: var(--crimson); }
+    .pill-btn.active-gold { border: 2px solid var(--gold); background: var(--gold-bg); color: #8F6414; }
+
+    /* Step 2 熱量區 */
+    .kcal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .kcal-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .kcal-big {
+      font-family: var(--serif);
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--forest);
+      line-height: 1;
+    }
+    .kcal-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 10px 0 8px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--forest);
+      height: 6px;
+      cursor: pointer;
+    }
+    input[type="range"].terra-range { accent-color: var(--terra); }
+
+    /* Step 3 忌口排除 */
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .avoid-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .avoid-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .avoid-pill.excluded {
+      border: 2px solid var(--crimson);
+      background: var(--crimson-bg);
+      color: var(--crimson);
+    }
+    .text-input, .text-area {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .text-input:focus, .text-area:focus { border-color: var(--terra); }
+    .search-results, .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip-rm {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--crimson-bg);
+      color: var(--crimson);
+      border: 1px solid #EAB5B0;
+      cursor: pointer;
+    }
+    .chip-ok {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--forest-bg);
+      color: var(--forest);
+      border: 1px solid #B6D7C3;
+      cursor: pointer;
+    }
+
+    /* Step 4 隨機/冰箱/自選 */
+    .white-box {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 9px;
+      gap: 8px;
+    }
+    .stepper-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .step-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--mid);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .step-btn:active { background: var(--surface); }
+    .step-val-pill {
+      min-width: 44px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .cat-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .ing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .ing-card {
+      background: #FFF;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.12s;
+    }
+    .ing-card.picked {
+      border: 2.5px solid var(--forest);
+      background: var(--forest-bg);
+    }
+    .ing-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+    .ing-picked-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #FFF;
+      background: var(--forest);
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Step 5 動漫擺盤 + 營養進度條 + 截圖風格微調卡片 */
+    .svg-box {
+      background: #F7F2EB;
+      border: 1px solid #E2D7C8;
+      border-radius: 18px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .svg-box svg { display: block; width: 100%; height: auto; }
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .act-btn {
+      flex: 1 1 auto;
+      padding: 9px 10px;
+      border-radius: 999px;
+      border: none;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .act-terra { background: var(--terra); color: #FFF; }
+    .act-gold { background: var(--gold); color: #FFF; }
+    .act-dark { background: var(--espresso); color: #FFF; }
+    .act-light { background: #FFF; color: var(--ink); border: 1.5px solid var(--border); }
+
+    /* Step 5 中間營養進度條卡片 */
+    .s5-nut-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .s5-nut-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .s5-kcal-num {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1;
+    }
+    .cook-kcal-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--mid);
+      cursor: pointer;
+      user-select: none;
+    }
+    .cook-kcal-toggle input {
+      width: 17px;
+      height: 17px;
+      accent-color: #1A73E8;
+      cursor: pointer;
+    }
+    .kcal-progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: #EAE0D5;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .kcal-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--forest);
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+    .s5-macro-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .s5-macro-nums {
+      display: flex;
+      gap: 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .macro-ratio-bar {
+      width: 100px;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #EAE0D5;
+      flex-shrink: 0;
+    }
+
+    /* Step 5 菜色微調卡片 (完全還原截圖) */
+    .dish-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .dish-card.locked {
+      border: 2px solid var(--gold);
+      background: var(--gold-bg);
+    }
+    .dish-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .dish-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .dish-mini-svg {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+    .dish-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .dish-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .dish-name-txt {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dish-kcal-txt {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--terra);
+      margin-top: 1px;
+    }
+    .dish-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .dish-act-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--mid);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    .dish-act-pill.is-locked {
+      border-color: var(--gold);
+      background: #FFF2CC;
+      color: #8F6414;
+    }
+    .dish-del-btn {
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .dish-bottom {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .cook-sel {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      outline: none;
+    }
+    .cook-sel:focus { border-color: var(--terra); }
+
+    /* 分類標籤 */
+    .cat-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .tag-p { background: #FBE9E2; color: #B44825; }
+    .tag-c { background: #FAF1D8; color: #9A6B11; }
+    .tag-f { background: #EFE6F7; color: #6B428C; }
+    .tag-v { background: #E5F3EA; color: #266041; }
+
+    /* Step 6 真實餐盤與 9 圖迷你縮圖膠囊 */
+    .canvas-box {
+      width: 100%;
+      max-width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #D9CCB9;
+      background: #E7D8C3;
+    }
+    .canvas-box canvas {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+    }
+    .img-pills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .img-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px 3px 5px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid var(--crimson);
+      background: var(--crimson-bg);
+      color: var(--crimson);
+    }
+    .img-pill.ok {
+      border-color: var(--forest);
+      background: var(--forest-bg);
+      color: var(--forest);
+    }
+    .img-pill-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      object-fit: cover;
+      border: 1px solid rgba(46, 90, 68, 0.35);
+      background: #FFF;
+      flex-shrink: 0;
+    }
+    .platter-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .s6-btn {
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .s6-macro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .s6-macro-box {
+      background: #FFF;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    /* Step 6 今日詳細菜單 (嚴格防右側切字) */
+    .s6-detail-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .s6-detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 2px;
+      border-bottom: 1px solid var(--border-in);
+      width: 100%;
+    }
+    .s6-detail-left {
+      min-width: 0;
+      flex: 1;
+    }
+    .s6-detail-right {
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      text-align: right;
+    }
+
+    /* Step 6 廚房動線與料理步驟卡片 */
+    .kitchen-zone-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .kitchen-zone-card {
+      background: #FBF7F0;
+      border: 1.5px solid #E8DFD1;
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .kitchen-zone-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .kitchen-dish-item { margin-bottom: 10px; }
+    .kitchen-dish-item:last-child { margin-bottom: 0; }
+    .kitchen-dish-head {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .kitchen-dish-head span { font-weight: 600; color: var(--mid); }
+    .kitchen-dish-tip { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    /* 底部固定導覽列 */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      z-index: 50;
+      background: rgba(253, 251, 247, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid #EAE0D5;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .nav-prev {
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1.5px solid #DED3C3;
+      background: #FFF;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-next {
+      flex: 1;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--terra);
+      color: #FFF;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(200, 90, 50, 0.25);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 204 食材加菜彈窗 */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(58, 46, 37, 0.52);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-radius: 22px 22px 0 0;
+      padding: 16px 14px 24px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 儲存照片彈窗 (支援 iPhone 長按存相簿) */
+    .save-modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(34, 26, 20, 0.66);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .save-modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 18px 42px rgba(20, 14, 10, 0.35);
+      overflow-y: auto;
+    }
+    .save-preview-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .save-preview-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 54vh;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(47, 38, 31, 0.14);
+      -webkit-touch-callout: default;
+      user-select: auto;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      background: var(--espresso);
+      color: #FFFDF9;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      max-width: 90vw;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+
+    @media print {
+      .no-print, .top-header, .bottom-nav { display: none !important; }
+      .app-shell { max-width: 100%; padding: 0; }
+      .bistro-frame, .beige-panel { border: none; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部固定標頭 -->
+    <header class="top-header no-print">
+      <div class="brand-row">
+        <div class="brand-icon">🍽️</div>
+        <div class="brand-title">暖桌食光</div>
+      </div>
+      <nav class="step-bar" id="step-bar"></nav>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="main-area">
+      <!-- STEP 1 -->
+      <section id="sec-step-1">
+        <div class="bistro-frame">
+          <div class="bistro-inner">
+            <div class="step-kicker">STEP 01 · WELCOME</div>
+            <h1 class="step-heading">🍽️ 迎賓點餐</h1>
+            <p class="step-sub">選擇今日用餐時段與配餐方式，開啟專屬健康餐盤</p>
+
+            <div class="sec-title">1. 選擇餐期</div>
+            <div class="grid-3" id="s1-meals"></div>
+
+            <div class="sec-title" style="margin-top:18px;">2. 配餐方式</div>
+            <div class="stack" id="s1-modes"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section id="sec-step-2" class="hidden">
+        <div class="bistro-frame">
+          <div class="bistro-inner">
+            <div class="step-kicker">STEP 02 · GOAL</div>
+            <h2 class="step-heading">🎯 健康飲食目標</h2>
+            <p class="step-sub">依個人目標自動分配四大營養素黃金比例</p>
+
+            <div class="sec-title">1. 選擇飲食目標</div>
+            <div class="grid-2" id="s2-goals"></div>
+
+            <div class="kcal-box">
+              <div class="kcal-top">
+                <strong style="font-size:14px;">2. 本餐目標熱量</strong>
+                <div><span class="kcal-big" id="s2-kcal-val">640</span> <span style="font-size:13px;color:var(--muted);font-weight:700;">kcal</span></div>
+              </div>
+              <input type="range" id="s2-kcal-slider" min="300" max="1200" step="10" value="640" />
+              <div class="kcal-presets" id="s2-kcal-presets"></div>
+              <div id="s2-goal-tip" style="font-size:12.5px;color:var(--mid);margin-top:6px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section id="sec-step-3" class="hidden">
+        <div class="bistro-frame">
+          <div class="bistro-inner">
+            <div class="step-kicker">STEP 03 · AVOID</div>
+            <h2 class="step-heading">🚫 忌口與過敏排除</h2>
+            <p class="step-sub">點選不吃或過敏食材，系統會自動記憶於本機瀏覽器</p>
+
+            <div class="status-strip">
+              <span class="pill-btn active-forest" style="cursor:default;font-size:12px;">✓ 已自動記憶</span>
+              <span class="pill-btn active-crimson" id="s3-avoid-count" style="cursor:default;font-size:12px;">0 項排除</span>
+              <button type="button" class="pill-btn" id="btn-s3-clear" style="font-size:12px;">一鍵清除</button>
+            </div>
+
+            <div class="avoid-grid" id="s3-avoid-grid"></div>
+
+            <input type="text" class="text-input" id="s3-search" placeholder="搜尋單一食材排除（例如：苦瓜、茄子、香菇）..." />
+            <div class="search-results" id="s3-search-res"></div>
+
+            <div style="margin-top:12px;font-size:12.5px;font-weight:700;color:var(--mid);">已排除清單：</div>
+            <div class="chip-list" id="s3-excluded-chips"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4 (暖米色容器，依模式動態切換隨機 / 冰箱 / 自選) -->
+      <section id="sec-step-4" class="hidden">
+        <div id="s4-dynamic-body"></div>
+      </section>
+
+      <!-- STEP 5 (暖米色動漫擺盤 + 營養進度條 + 截圖風格菜色微調卡片) -->
+      <section id="sec-step-5" class="hidden">
+        <div class="beige-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+            <strong class="serif" style="font-size:18px;">🧑‍🍳 主廚動漫擺盤</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="pill-btn" id="s5-meta-pill" style="font-size:11.5px;padding:4px 10px;cursor:default;"></span>
+              <span class="pill-btn" id="s5-count-pill" style="font-size:11.5px;padding:4px 10px;cursor:default;"></span>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;" id="s5-cat-ctrls"></div>
+          <button type="button" class="pill-btn" id="btn-s5-toggle-lbl" style="font-size:12px;padding:5px 11px;">🏷️ 隱藏標示</button>
+
+          <div class="svg-box">
+            <svg id="anime-svg" viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="act-btn act-terra" id="btn-s5-reroll">🎲 重抽未鎖定</button>
+            <button type="button" class="act-btn act-gold" id="btn-s5-cook">🍳 重抽料理法</button>
+            <button type="button" class="act-btn act-dark" id="btn-s5-balance">⚡ 依目標配重</button>
+            <button type="button" class="act-btn act-light" id="btn-s5-add">+ 204食材加菜</button>
+          </div>
+        </div>
+
+        <!-- 中間營養進度條卡片 -->
+        <div class="s5-nut-card">
+          <div class="s5-nut-top">
+            <div>
+              <span class="s5-kcal-num" id="s5-kcal-cur">0</span>
+              <span style="font-size:13.5px;color:var(--muted);font-weight:700;" id="s5-kcal-tgt"> / 640 kcal</span>
+            </div>
+            <label class="cook-kcal-toggle">
+              <input type="checkbox" id="chk-cook-kcal" checked />
+              <span>計入料理熱量</span>
+            </label>
+          </div>
+          <div class="kcal-progress-track">
+            <div class="kcal-progress-fill" id="s5-kcal-bar" style="width:0%;"></div>
+          </div>
+          <div class="s5-macro-row">
+            <div class="s5-macro-nums" id="s5-macro-nums"></div>
+            <div class="macro-ratio-bar" id="s5-macro-ratio"></div>
+          </div>
+        </div>
+
+        <!-- 菜色微調清單 -->
+        <div id="s5-dish-list"></div>
+      </section>
+
+      <!-- STEP 6 (專屬菜單 + 9張真實照片拼盤 + 詳細菜單 + 廚房動線) -->
+      <section id="sec-step-6" class="hidden">
+        <div class="bistro-frame">
+          <div class="bistro-inner">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;" id="s6-top-pills"></div>
+            <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
+              <span class="kcal-big" id="s6-total-kcal" style="font-size:40px;color:var(--ink);">0</span>
+              <span style="font-size:14px;color:var(--muted);font-weight:700;">kcal</span>
+              <span id="s6-kcal-diff" style="font-size:13px;font-weight:800;color:var(--forest);"></span>
+            </div>
+
+            <div class="s6-macro-grid" id="s6-macro-boxes"></div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;" class="no-print">
+              <button type="button" class="s6-btn" id="btn-s6-save" style="background:var(--forest);color:#FFF;">💾 儲存照片</button>
+              <button type="button" class="s6-btn" id="btn-s6-copy" style="background:var(--terra);color:#FFF;">📋 複製純文字菜單</button>
+              <button type="button" class="s6-btn" id="btn-s6-print" style="background:var(--espresso);color:#FFF;">🖨️ 列印 / 另存 PDF</button>
+            </div>
+
+            <!-- 暖米色真實餐盤區 -->
+            <div class="beige-panel" style="margin-bottom:16px;">
+              <div id="s6-img-banner" class="no-print" style="background:var(--card);border:1.5px dashed #D6C3AE;border-radius:14px;padding:10px;margin-bottom:10px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <span id="s6-img-status" style="font-size:12px;font-weight:800;color:var(--mid);">自動偵測 9 張真實素材圖中...</span>
+                  <button type="button" class="pill-btn" id="btn-s6-pick-imgs" style="font-size:12px;padding:5px 10px;">📂 一次選取 9 張素材圖</button>
+                </div>
+                <div id="s6-img-pills" class="img-pills-grid"></div>
+                <div style="font-size:11px;color:var(--muted);margin-top:6px;">支援視覺特徵自動辨識歸位（iOS 相簿打亂順序也能自動對齊）；點選任一膠囊可單獨替換</div>
+              </div>
+
+              <div class="canvas-box">
+                <canvas id="real-canvas" width="1680" height="1680"></canvas>
+              </div>
+
+              <div class="platter-tools no-print">
+                <button type="button" class="pill-btn" id="btn-s6-nudge">🔄 微調擺盤角度</button>
+                <button type="button" class="pill-btn active-terra" id="btn-s6-labels">🏷️ 標示：開</button>
+                <button type="button" class="pill-btn" id="btn-s6-menucard">📋 合成菜單營養美圖：關</button>
+                <input type="file" id="manual-img-input" accept="image/*" multiple class="hidden" />
+                <input type="file" id="single-img-input" accept="image/*" class="hidden" />
+              </div>
+            </div>
+
+            <div class="sec-title serif" style="font-size:16.5px;">📋 今日專屬詳細菜單</div>
+            <div id="s6-detail-list" class="s6-detail-wrap"></div>
+
+            <div class="sec-title serif" style="margin-top:22px;font-size:16.5px;">🍳 廚房動線與料理步驟</div>
+            <div id="s6-kitchen-steps" class="kitchen-zone-stack"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部固定導覽列 -->
+    <footer class="bottom-nav no-print">
+      <button type="button" class="nav-prev" id="btn-nav-prev">← 上一步</button>
+      <button type="button" class="nav-next" id="btn-nav-next">下一步：健康目標 →</button>
+    </footer>
+  </div>
+
+  <!-- Step 5：204 食材加菜彈窗 -->
+  <div id="add-modal" class="modal-bg hidden no-print">
+    <div class="modal-sheet">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <strong class="serif" style="font-size:16px;">+ 從 204 種原型食材加菜</strong>
+        <button type="button" class="pill-btn" id="btn-close-modal" style="padding:4px 10px;">✕ 關閉</button>
+      </div>
+      <input type="text" class="text-input" id="modal-search" placeholder="搜尋食材名稱..." />
+      <div class="cat-tabs" id="modal-cat-tabs"></div>
+      <div class="ing-grid" id="modal-ing-grid" style="flex:1;"></div>
+    </div>
+  </div>
+
+  <!-- Step 6：儲存照片預覽彈窗 -->
+  <div id="save-modal" class="save-modal-bg hidden no-print">
+    <div class="save-modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <strong class="serif" style="font-size:16px;color:var(--ink);">📸 專屬餐點美圖</strong>
+        <button type="button" class="pill-btn" id="btn-sm-close-top" style="padding:4px 10px;">✕</button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" class="pill-btn active-terra" id="btn-sm-labels" style="font-size:12px;padding:5px 10px;">🏷️ 標示含料理方式：開</button>
+        <button type="button" class="pill-btn active-forest" id="btn-sm-menucard" style="font-size:12px;padding:5px 10px;">📋 合成詳細菜單(含料理方式)：開</button>
+      </div>
+
+      <div class="save-preview-wrap">
+        <img id="save-preview-img" class="save-preview-img" alt="暖桌食光專屬餐點美圖" />
+      </div>
+
+      <div style="font-size:12px;color:var(--mid);text-align:center;background:var(--surface);padding:7px 10px;border-radius:10px;font-weight:700;">
+        📱 手機用戶請直接「長按上方圖片」儲存至相簿，或點擊下方按鈕下載無損 PNG
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="s6-btn" id="btn-sm-download" style="flex:1;justify-content:center;background:var(--forest);color:#FFF;">⬇️ 下載無損 PNG</button>
+        <button type="button" class="pill-btn" id="btn-sm-close" style="padding:8px 16px;">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      /* =========================================================
+         1. 204 種純粹原型食材資料庫 (無料理前綴 + 精準 5×5 座標 + cookType)
+         格式：純名稱|分類|熱量|蛋|碳|脂|圖檔|row|col|忌口標籤|cookType
+         ========================================================= */
+      const DB_RAW = [
+        // prot (25)
+        '鮭魚排|p|208|20|0|13.4|prot|0|0|fish|fish',
+        '雞胸肉|p|115|23.5|0|1.5|prot|0|1||meat',
+        '去骨雞腿排|p|158|21|0|7.5|prot|0|2||meat',
+        '棒棒腿|p|165|20.5|1.2|8.1|prot|0|3||meat',
+        '鯖魚|p|215|19.5|0|14.8|prot|0|4|fish|fish',
+        '鱈魚排|p|98|18.5|0|2.2|prot|1|0|fish|fish',
+        '鮮蝦|p|92|20.2|0.5|0.8|prot|1|1|shell|seafood',
+        '透抽圈|p|85|17.5|1.8|0.7|prot|1|2|shell|seafood',
+        '鱸魚排|p|104|19.8|0|2.4|prot|1|3|fish|fish',
+        '干貝|p|96|18.2|2.8|0.9|prot|1|4|shell|seafood',
+        '秋刀魚|p|220|18.8|0|15.5|prot|2|0|fish|fish',
+        '手撕雞胸絲|p|118|23.8|0|1.8|prot|2|1||meat',
+        '鴨胸|p|162|20.4|0.2|8.4|prot|2|2||meat',
+        '火雞胸肉|p|112|24|0|1.3|prot|2|3||meat',
+        '虱目魚肚|p|188|19.2|0|11.8|prot|2|4|fish|fish',
+        '雞里肌|p|110|24.2|0|1.2|prot|3|0||meat',
+        '鮪魚排|p|128|24.5|0|2.6|prot|3|1|fish|fish',
+        '蝦仁|p|105|19.8|1|2.2|prot|3|2|shell|seafood',
+        '章魚足|p|86|16.8|2.1|0.8|prot|3|3|shell|seafood',
+        '鮮蚵|p|78|10.5|4.2|1.8|prot|3|4|shell|seafood',
+        '蛤蜊|p|74|12.8|2.6|1|prot|4|0|shell|seafood',
+        '鯛魚片|p|118|20.6|0|2.8|prot|4|1|fish|fish',
+        '雞腿肉絲|p|124|23.2|0.5|2.6|prot|4|2||meat',
+        '花枝刻花|p|88|17.6|1.6|0.9|prot|4|3|shell|seafood',
+        '雞胗|p|118|20.5|0.8|3.2|prot|4|4||meat',
+        // prote (25 + 1 = 51)
+        '溏心蛋|p|142|12.5|1.1|9.5|prote|0|0|egg|egg_ready',
+        '水煮蛋|p|140|12.6|1|9.2|prote|0|1|egg|egg_ready',
+        '荷包蛋|p|165|12.4|1.1|12|prote|0|2|egg|egg_ready',
+        '日式玉子燒|p|148|10.8|5.2|9.1|prote|0|3|egg|egg_ready',
+        '茶碗蒸|p|78|7.2|2.4|4.2|prote|0|4|egg|egg_ready',
+        '牛腱|p|138|22.4|0.5|4.8|prote|1|0|beef|meat',
+        '骰子牛|p|168|21.5|0|8.6|prote|1|1|beef|meat',
+        '豬里肌|p|152|21.4|0|6.8|prote|1|2|pork|meat',
+        '梅花豬塊|p|185|19.2|1.4|11.2|prote|1|3|pork|meat',
+        '松阪豬|p|198|18.8|0|13.2|prote|1|4|pork|meat',
+        '板腱牛排|p|162|21.6|0|8|prote|2|0|beef|meat',
+        '板豆腐|p|108|10.2|2.4|6.2|prote|2|1|soy|tofu',
+        '豆干|p|165|17.8|4.2|8.5|prote|2|2|soy|tofu',
+        '油豆腐|p|145|12.6|3.8|8.8|prote|2|3|soy|tofu',
+        '煙燻豆干|p|172|18.5|4|9|prote|2|4|soy|tofu',
+        '嫩豆腐|p|56|5.4|1.8|2.9|prote|3|0|soy|tofu',
+        '豆包捲|p|185|19.8|5.2|9.4|prote|3|1|soy|tofu',
+        '天貝|p|192|19.5|8.8|10.2|prote|3|2|soy|tofu',
+        '毛豆仁|p|122|12.4|8.6|4.8|prote|3|3|soy|legume',
+        '豆皮|p|195|19.5|5.4|10.2|prote|3|4|soy|tofu',
+        '鷹嘴豆|p|164|8.9|27.4|2.6|prote|4|0||legume',
+        '黑豆|p|132|9.2|23.5|0.6|prote|4|1|soy|legume',
+        '扁豆|p|116|9|20.1|0.4|prote|4|2||legume',
+        '豆腐丁|p|148|15.4|3.4|7.8|prote|4|3|soy|tofu',
+        '鹹蛋|p|185|12.8|1.2|14.2|prote|4|4|egg|egg_ready',
+        '雞蛋豆腐|p|72|6.8|2.5|3.8|prote|3|0|soy,egg|tofu',
+        // grain (25)
+        '白米飯|c|130|2.7|28.2|0.3|grain|0|0||rice',
+        '紫米飯|c|138|3.2|29|1.1|grain|0|1||rice',
+        '糙米飯|c|124|2.8|25.8|1|grain|0|2||rice',
+        '藜麥飯|c|122|4.4|22|1.8|grain|0|3||rice',
+        '十穀飯|c|134|3.5|27.4|1.2|grain|0|4||rice',
+        '大麥仁|c|123|3.5|26.8|0.5|grain|1|0|gluten|rice',
+        '黃地瓜|c|124|1.6|28.8|0.2|grain|1|1||root',
+        '紫地瓜|c|118|1.8|27.2|0.2|grain|1|2||root',
+        '地瓜條|c|132|1.7|29.5|0.5|grain|1|3||root',
+        '栗子南瓜|c|74|1.9|17.3|0.2|grain|1|4||root',
+        '南瓜片|c|82|2|18.5|0.6|grain|2|0||root',
+        '芋頭塊|c|112|1.5|26.4|0.2|grain|2|1||root',
+        '馬鈴薯塊|c|77|2|17.5|0.1|grain|2|2||root',
+        '帶皮馬鈴薯|c|88|2.1|18.8|0.8|grain|2|3||root',
+        '山藥|c|85|1.6|19.6|0.2|grain|2|4||root',
+        '甜玉米|c|86|3.2|18.7|1.2|grain|3|0||root',
+        '玉米粒|c|86|3.2|18.7|1.2|grain|3|1||legume',
+        '紅藜麥|c|120|4.4|21.3|1.9|grain|3|2||rice',
+        '燕麥片|c|85|3.4|14.8|1.4|grain|3|3|gluten|rice',
+        '綠豆|c|105|7|19.2|0.4|grain|3|4||legume',
+        '紅豆|c|128|7.5|24.8|0.2|grain|4|0||legume',
+        '蓮子|c|115|4.2|24|0.4|grain|4|1||legume',
+        '菱角|c|110|2.8|24.2|0.2|grain|4|2||root',
+        '樹薯|c|160|1.4|38|0.3|grain|4|3||root',
+        '栗子|c|196|2.9|44.2|1.2|grain|4|4||root',
+        // starch (25 + 1 = 51)
+        '蕎麥麵|c|99|5.1|21.4|0.2|starch|0|0|gluten|noodle',
+        '烏龍麵|c|105|2.6|21.6|0.4|starch|0|1|gluten|noodle',
+        '全麥義大利麵|c|124|5.3|26.5|0.6|starch|0|2|gluten|noodle',
+        '雜糧麵|c|118|4.2|24.8|0.5|starch|0|3|gluten|noodle',
+        '蒟蒻麵|c|45|0.2|10.5|0|starch|0|4||noodle',
+        '米粉|c|112|1.8|25.4|0.2|starch|1|0||noodle',
+        '冬粉|c|108|0.2|26.4|0.1|starch|1|1||noodle',
+        '全麥吐司|c|245|10.5|43|3.2|starch|1|2|gluten|bread_bake',
+        '全麥貝果|c|250|9.8|48.9|1.5|starch|1|3|gluten|bread_bake',
+        '雜糧饅頭|c|238|8.2|47.5|1.8|starch|1|4|gluten|bun_steam',
+        '黑糖饅頭|c|245|7.8|50.2|1.5|starch|2|0|gluten|bun_steam',
+        '燕麥棒|c|380|9.2|62|10.5|starch|2|1|gluten,nut|snack_ready',
+        '口袋餅|c|245|9.2|48|1.8|starch|2|2|gluten|bread_bake',
+        '全麥捲餅|c|290|9|48|6.5|starch|2|3|gluten|bread_bake',
+        '地瓜泥|c|118|1.6|27.5|0.3|starch|2|4||mash',
+        '馬鈴薯泥|c|88|1.9|17.2|1.2|starch|3|0||mash',
+        '南瓜泥|c|72|1.8|16.8|0.3|starch|3|1||mash',
+        '小米藜麥粥|c|82|3.1|14.5|1.1|starch|3|2||mash',
+        '燕麥粥|c|92|3.8|15.6|1.6|starch|3|3|gluten|mash',
+        '玉米段|c|86|3.2|18.7|1.2|starch|3|4||root',
+        '蓮藕片|c|74|2.6|17.2|0.1|starch|4|0||root',
+        '南瓜丁|c|82|2|18.8|0.5|starch|4|1||root',
+        '蘇打餅乾|c|410|9.5|71|9.2|starch|4|2|gluten|snack_ready',
+        '麵疙瘩|c|165|4.2|33.5|1.2|starch|4|3|gluten|noodle',
+        '紫米飯糰|c|155|3.5|32.5|1.2|starch|4|4||snack_ready',
+        '古斯米|c|112|3.8|23.2|0.2|grain|0|3|gluten|rice',
+        // oil (25)
+        '酪梨片|f|160|2|8.5|14.7|oil|0|0||oil_sauce',
+        '酪梨丁|f|160|2|8.5|14.7|oil|0|1||oil_sauce',
+        '杏仁果|f|579|21.2|21.6|49.9|oil|0|2|nut|nut',
+        '核桃|f|654|15.2|13.7|65.2|oil|0|3|nut|nut',
+        '腰果|f|553|18.2|30.2|43.8|oil|0|4|nut|nut',
+        '夏威夷豆|f|718|7.9|13.8|75.8|oil|1|0|nut|nut',
+        '開心果|f|560|20.2|27.2|45.3|oil|1|1|nut|nut',
+        '南瓜子|f|559|30.2|10.7|49.1|oil|1|2|nut|nut',
+        '葵花子|f|584|20.8|20|51.5|oil|1|3|nut|nut',
+        '黑芝麻|f|573|17.7|23.5|49.7|oil|1|4|nut|nut',
+        '白芝麻|f|573|17.7|23.5|49.7|oil|2|0|nut|nut',
+        '奇亞籽|f|486|16.5|42.1|30.7|oil|2|1|nut|nut',
+        '亞麻仁籽|f|534|18.3|28.9|42.2|oil|2|2|nut|nut',
+        '花生仁|f|567|25.8|16.1|49.2|oil|2|3|nut|nut',
+        '松子|f|673|13.7|13.1|68.4|oil|2|4|nut|nut',
+        '榛果|f|628|15|16.7|60.8|oil|3|0|nut|nut',
+        '巴西堅果|f|659|14.3|11.7|67.1|oil|3|1|nut|nut',
+        '綜合堅果|f|610|17.5|19.2|54|oil|3|2|nut|nut',
+        '橄欖油|f|884|0|0|100|oil|3|3||oil_sauce',
+        '酪梨油|f|884|0|0|100|oil|3|4||oil_sauce',
+        '苦茶油|f|884|0|0|100|oil|4|0||oil_sauce',
+        '麻油|f|884|0|0|100|oil|4|1|nut|oil_sauce',
+        '椰子油|f|862|0|0|100|oil|4|2||oil_sauce',
+        '堅果醬|f|588|25.1|20|50.4|oil|4|3|nut|oil_sauce',
+        '黑芝麻醬|f|595|18.5|21|52|oil|4|4|nut|oil_sauce',
+        // pro (25 + 1 = 51)
+        '切達起司|f|403|24.9|1.3|33.1|pro|0|0|dairy|cheese',
+        '莫札瑞拉|f|280|22|2.2|20|pro|0|1|dairy|cheese',
+        '帕瑪森起司|f|431|38|4.1|29|pro|0|2|dairy|cheese',
+        '希臘優格|f|59|10.2|3.6|0.4|pro|0|3|dairy|oil_sauce',
+        '菲達起司|f|264|14.2|4.1|21.3|pro|0|4|dairy|cheese',
+        '奶油塊|f|717|0.9|0.1|81.1|pro|1|0|dairy|oil_sauce',
+        '酸奶油|f|193|2.4|4.6|19|pro|1|1|dairy|oil_sauce',
+        '醃綠橄欖|f|145|1|3.8|15.3|pro|1|2||oil_sauce',
+        '醃黑橄欖|f|116|0.8|6|10.9|pro|1|3||oil_sauce',
+        '煙燻起司|f|365|23.5|2|29|pro|1|4|dairy|cheese',
+        '藍紋起司|f|353|21.4|2.3|28.7|pro|2|0|dairy|cheese',
+        '瑞可塔起司|f|138|11.3|3|7.9|pro|2|1|dairy|cheese',
+        '茅屋起司|f|98|11.1|3.4|4.3|pro|2|2|dairy|cheese',
+        '美乃滋|f|360|1.2|3.5|38|pro|2|3|egg|oil_sauce',
+        '鮭魚腹|f|265|17.8|0|21.2|pro|2|4|fish|fish',
+        '培根|f|390|26|1.2|31|pro|3|0|pork|meat',
+        '煙燻鮭魚|f|168|21.5|0|8.8|pro|3|1|fish,cold|oil_sauce',
+        '胡桃|f|691|9.2|13.9|72|pro|3|2|nut|nut',
+        '奇亞籽布丁|f|145|4.8|14.2|8.2|pro|3|3|nut|oil_sauce',
+        '瑞士起司|f|380|27|1.5|29.5|pro|3|4|dairy|cheese',
+        '奶油起司|f|250|6|4.1|23|pro|4|0|dairy|cheese',
+        '油醋醬|f|210|0.4|10.2|18.5|pro|4|1||oil_sauce',
+        '羅勒青醬|f|420|4.5|5.2|42|pro|4|2|nut|oil_sauce',
+        '印加果油|f|884|0|0|100|pro|4|3||oil_sauce',
+        '布里起司|f|334|20.8|0.5|27.7|pro|4|4|dairy|cheese',
+        '南瓜籽油|f|884|0|0|100|pro|4|2|nut|oil_sauce',
+        // veg (25)
+        '綠花椰菜|v|34|2.8|6.6|0.4|veg|0|0||leafy_veg',
+        '白花椰菜|v|25|1.9|5|0.3|veg|0|1||leafy_veg',
+        '青江菜|v|13|1.5|2.2|0.2|veg|0|2||leafy_veg',
+        '菠菜|v|23|2.9|3.6|0.4|veg|0|3||leafy_veg',
+        '地瓜葉|v|30|3|5.2|0.3|veg|0|4||leafy_veg',
+        '高麗菜|v|25|1.3|5.8|0.1|veg|1|0||leafy_veg',
+        '空心菜|v|19|2.6|3.1|0.2|veg|1|1||leafy_veg',
+        '綠蘆筍|v|20|2.2|3.9|0.1|veg|1|2||leafy_veg',
+        '四季豆|v|31|1.8|7|0.2|veg|1|3||leafy_veg',
+        '芥藍菜|v|22|2.1|3.8|0.2|veg|1|4||leafy_veg',
+        '小白菜|v|14|1.5|2.4|0.2|veg|2|0||leafy_veg',
+        '秋葵|v|33|1.9|7.5|0.2|veg|2|1||leafy_veg',
+        '豌豆莢|v|42|2.8|7.6|0.2|veg|2|2||leafy_veg',
+        '甜豆莢|v|42|2.8|7.6|0.2|veg|2|3||leafy_veg',
+        '羅曼生菜|v|17|1.2|3.3|0.3|veg|2|4|cold|salad_veg',
+        '芝麻葉|v|25|2.6|3.7|0.7|veg|3|0|cold|salad_veg',
+        '羽衣甘藍|v|49|4.3|8.8|0.9|veg|3|1||leafy_veg',
+        '娃娃菜|v|15|1.3|3|0.2|veg|3|2||leafy_veg',
+        '油菜|v|18|1.8|3.1|0.2|veg|3|3||leafy_veg',
+        '芹菜段|v|16|0.8|3.2|0.2|veg|3|4||leafy_veg',
+        '絲瓜|v|20|1.2|4.3|0.2|veg|4|0||leafy_veg',
+        '苦瓜|v|17|1|3.7|0.2|veg|4|1||leafy_veg',
+        '韭菜花|v|24|2.1|4.6|0.3|veg|4|2|allium|leafy_veg',
+        '皇宮菜|v|19|2|3.2|0.2|veg|4|3||leafy_veg',
+        '水蓮|v|17|1.1|3.5|0.1|veg|4|4||leafy_veg',
+        // vege (25 + 1 = 51)
+        '香菇|v|34|2.2|6.8|0.5|vege|0|0|shroom|mushroom_veg',
+        '杏鮑菇|v|35|3.3|6|0.4|vege|0|1|shroom|mushroom_veg',
+        '金針菇|v|37|2.7|7.8|0.3|vege|0|2|shroom|mushroom_veg',
+        '鴻喜菇|v|25|2.7|4.5|0.3|vege|0|3|shroom|mushroom_veg',
+        '黑木耳絲|v|24|0.9|5.8|0.1|vege|0|4|shroom|seaweed',
+        '白木耳|v|26|1.1|6.2|0.1|vege|1|0|shroom|seaweed',
+        '洋菇|v|22|3.1|3.3|0.3|vege|1|1|shroom|mushroom_veg',
+        '綠櫛瓜|v|17|1.2|3.1|0.3|vege|1|2||mushroom_veg',
+        '黃櫛瓜|v|17|1.2|3.1|0.3|vege|1|3||mushroom_veg',
+        '紅蘿蔔|v|41|0.9|9.6|0.2|vege|1|4||mushroom_veg',
+        '白蘿蔔|v|18|0.6|4.1|0.1|vege|2|0||mushroom_veg',
+        '茄子|v|25|1|5.9|0.2|vege|2|1||mushroom_veg',
+        '紅黃甜椒|v|29|1|6.1|0.2|vege|2|2||mushroom_veg',
+        '牛番茄|v|18|0.9|3.9|0.2|vege|2|3||salad_veg',
+        '小番茄|v|33|0.9|7.4|0.2|vege|2|4||salad_veg',
+        '洋蔥絲|v|40|1.1|9.3|0.1|vege|3|0|allium|mushroom_veg',
+        '大黃瓜|v|15|0.7|3.6|0.1|vege|3|1||salad_veg',
+        '海帶芽|v|45|3|9.1|0.6|vege|3|2||seaweed',
+        '海帶結|v|38|2.1|7.5|0.4|vege|3|3||seaweed',
+        '海藻絲|v|36|1.9|7.2|0.3|vege|3|4||seaweed',
+        '黑木耳|v|24|0.9|5.8|0.1|vege|4|0|shroom|seaweed',
+        '綠竹筍|v|27|2.6|5.2|0.3|vege|4|1||seaweed',
+        '牛蒡絲|v|72|1.5|17.3|0.2|vege|4|2||mushroom_veg',
+        '玉米筍|v|31|2.2|5.8|0.2|vege|4|3||mushroom_veg',
+        '冬瓜|v|15|0.8|3.2|0.1|vege|4|4||mushroom_veg',
+        '雪白菇|v|25|2.7|4.5|0.3|vege|0|3|shroom|mushroom_veg'
+      ];
+
+      const DEF_G = { p: 90, c: 110, f: 20, v: 85 };
+      const INGREDIENTS = DB_RAW.map((line, i) => {
+        const [name, cat, kcal, p, c, f, imgKey, row, col, tags, cookType] = line.split('|');
+        return {
+          id: i + 1,
+          name,
+          cat,
+          kcal: +kcal,
+          p: +p,
+          c: +c,
+          f: +f,
+          imgKey,
+          row: +row,
+          col: +col,
+          tags: tags ? tags.split(',') : [],
+          cookType: cookType || 'leafy_veg',
+          defG: DEF_G[cat]
+        };
+      });
+      const ING_MAP = new Map(INGREDIENTS.map(x => [x.id, x]));
+
+      const CATS = ['p', 'c', 'f', 'v'];
+      const CAT_META = {
+        p: { label: '蛋白質', cls: 'tag-p', color: '#C85A32' },
+        c: { label: '澱粉', cls: 'tag-c', color: '#C89232' },
+        f: { label: '脂質', cls: 'tag-f', color: '#7D6352' },
+        v: { label: '纖維', cls: 'tag-v', color: '#2E5A44' }
+      };
+
+      /* =========================================================
+         2. 36 種健康料理法與嚴格料理合理性矩陣 (cookType)
+         ========================================================= */
+      const COOK_METHODS = [
+        // 清淡原味與低溫系 (12)
+        { name: '直接鮮食', group: '清淡原味與低溫系', zone: 'cold', extraKcal: 0, avoidTags: [], stepText: '洗淨瀝乾後直接現切擺盤或淋上提味。', allowedTypes: ['oil_sauce', 'nut', 'cheese', 'egg_ready', 'snack_ready', 'salad_veg', 'mash', 'bread_bake'] },
+        { name: '淋拌提味', group: '清淡原味與低溫系', zone: 'cold', extraKcal: 0, avoidTags: [], stepText: '於餐點擺盤完成後均勻淋上或拌入增添香氣。', allowedTypes: ['oil_sauce'] },
+        { name: '溫熱回溫', group: '清淡原味與低溫系', zone: 'steam', extraKcal: 0, avoidTags: [], stepText: '隔水溫熱或電鍋微蒸 2–3 分鐘回溫即可享用。', allowedTypes: ['egg_ready', 'mash', 'bun_steam'] },
+        { name: '電鍋蒸煮', group: '清淡原味與低溫系', zone: 'steam', extraKcal: 0, avoidTags: [], stepText: '內鍋依比例加水，外鍋 1 杯水蒸熟後燜 10 分鐘。', allowedTypes: ['rice', 'root', 'bun_steam'] },
+        { name: '清蒸', group: '清淡原味與低溫系', zone: 'steam', extraKcal: 0, avoidTags: [], stepText: '水滾後清蒸 8–12 分鐘，保留原味鮮甜。', allowedTypes: ['fish', 'seafood', 'tofu', 'rice', 'root', 'bun_steam', 'leafy_veg', 'mushroom_veg'] },
+        { name: '水煮川燙', group: '清淡原味與低溫系', zone: 'steam', extraKcal: 0, avoidTags: [], stepText: '滾水加少許鹽川燙 2–3 分鐘瀝乾。', allowedTypes: ['meat', 'seafood', 'legume', 'rice', 'root', 'noodle', 'leafy_veg', 'mushroom_veg', 'seaweed'] },
+        { name: '舒肥低溫', group: '清淡原味與低溫系', zone: 'pan', extraKcal: 0, avoidTags: [], stepText: '低溫真空 60–63°C 舒肥 45–60 分鐘，起鍋可略微炙燒表面。', allowedTypes: ['meat', 'fish'] },
+        { name: '紙包清蒸', group: '清淡原味與低溫系', zone: 'steam', extraKcal: 5, avoidTags: [], stepText: '以烘焙紙包覆食材鎖住原汁，水滾後中火蒸 10–12 分鐘。', allowedTypes: ['fish', 'seafood', 'meat', 'mushroom_veg'] },
+        { name: '柴魚高湯煮', group: '清淡原味與低溫系', zone: 'steam', extraKcal: 5, avoidTags: ['fish'], stepText: '以無添加柴魚高湯中小火慢煮 5–8 分鐘入味。', allowedTypes: ['tofu', 'noodle', 'leafy_veg', 'mushroom_veg', 'seaweed'] },
+        { name: '水炒無油', group: '清淡原味與低溫系', zone: 'pan', extraKcal: 0, avoidTags: [], stepText: '熱鍋加 2 大匙水與少許海鹽，中大火快速翻炒 2–3 分鐘起鍋。', allowedTypes: ['leafy_veg', 'mushroom_veg', 'seafood'] },
+        { name: '冰鎮涼拌', group: '清淡原味與低溫系', zone: 'cold', extraKcal: 5, avoidTags: [], stepText: '川燙或洗淨後冰鎮瀝乾，拌入少許海鹽或薄醬油提味。', allowedTypes: ['tofu', 'legume', 'noodle', 'salad_veg', 'leafy_veg', 'seaweed'] },
+        { name: '溫沙拉拌', group: '清淡原味與低溫系', zone: 'cold', extraKcal: 10, avoidTags: [], stepText: '趁微溫拌入少許橄欖油與黑胡椒，直接擺盤享用。', allowedTypes: ['legume', 'root', 'salad_veg', 'leafy_veg', 'mushroom_veg', 'cheese'] },
+
+        // 少油煎烤與氣炸系 (14)
+        { name: '低溫烘烤', group: '少油煎烤與氣炸系', zone: 'oven', extraKcal: 0, avoidTags: [], stepText: '烤箱 150°C 低溫烘烤 6–8 分鐘逼出堅果天然香氣。', allowedTypes: ['nut'] },
+        { name: '乾煎', group: '少油煎烤與氣炸系', zone: 'pan', extraKcal: 15, avoidTags: [], stepText: '不沾鍋少油中火雙面各煎 2–3 分鐘至金黃上色。', allowedTypes: ['fish', 'meat', 'seafood', 'tofu', 'root', 'mushroom_veg'] },
+        { name: '氣炸', group: '少油煎烤與氣炸系', zone: 'oven', extraKcal: 10, avoidTags: [], stepText: '180°C 氣炸 10–14 分鐘，中途翻面至金黃。', allowedTypes: ['fish', 'meat', 'seafood', 'tofu', 'root', 'bread_bake', 'mushroom_veg'] },
+        { name: '烘烤', group: '少油煎烤與氣炸系', zone: 'oven', extraKcal: 10, avoidTags: [], stepText: '烤箱 190°C 烘烤 12–16 分鐘至表面微焦香。', allowedTypes: ['fish', 'meat', 'root', 'bread_bake', 'mushroom_veg', 'leafy_veg'] },
+        { name: '義式香草烤', group: '少油煎烤與氣炸系', zone: 'oven', extraKcal: 15, avoidTags: [], stepText: '撒上綜合義式香料與少許橄欖油，190°C 烘烤 12–15 分鐘。', allowedTypes: ['fish', 'meat', 'seafood', 'root', 'mushroom_veg', 'leafy_veg'] },
+        { name: '黑胡椒香煎', group: '少油煎烤與氣炸系', zone: 'pan', extraKcal: 18, avoidTags: [], stepText: '不沾鍋少油中火煎至兩面上色，起鍋前撒上現磨黑胡椒。', allowedTypes: ['fish', 'meat', 'seafood', 'tofu', 'mushroom_veg'] },
+        { name: '蒜香乾煎', group: '少油煎烤與氣炸系', zone: 'pan', extraKcal: 18, avoidTags: ['allium'], stepText: '微油煸香蒜片後中火乾煎，雙面各 2–3 分鐘至香氣釋出。', allowedTypes: ['fish', 'meat', 'seafood', 'tofu', 'mushroom_veg'] },
+        { name: '檸檬鹽烤', group: '少油煎烤與氣炸系', zone: 'oven', extraKcal: 10, avoidTags: [], stepText: '抹上薄鹽與檸檬汁，190°C 烘烤 12–15 分鐘提鮮。', allowedTypes: ['fish', 'seafood', 'meat'] },
+        { name: '迷迭香炙烤', group: '少油煎烤與氣炸系', zone: 'oven', extraKcal: 15, avoidTags: [], stepText: '鋪上迷迭香與黑胡椒，200°C 炙烤 10–14 分鐘鎖住肉汁。', allowedTypes: ['meat', 'fish', 'root'] },
+        { name: '炙燒', group: '少油煎烤與氣炸系', zone: 'oven', extraKcal: 10, avoidTags: [], stepText: '高溫 210°C 快速炙燒表面 3–5 分鐘增添焦香氣。', allowedTypes: ['fish', 'meat', 'seafood', 'cheese'] },
+        { name: '鐵板嫩煎', group: '少油煎烤與氣炸系', zone: 'pan', extraKcal: 20, avoidTags: [], stepText: '高溫預熱平底鍋快速鎖住表面肉汁，轉中小火煎熟。', allowedTypes: ['meat', 'fish', 'seafood', 'tofu'] },
+        { name: '椒鹽烘烤', group: '少油煎烤與氣炸系', zone: 'oven', extraKcal: 12, avoidTags: [], stepText: '薄刷油並撒上胡椒鹽，190°C 烘烤 12–15 分鐘。', allowedTypes: ['meat', 'fish', 'root', 'mushroom_veg'] },
+        { name: '奶油微煎', group: '少油煎烤與氣炸系', zone: 'pan', extraKcal: 28, avoidTags: ['dairy'], stepText: '鍋中融化少許草飼奶油，中小火微煎至散發奶香。', allowedTypes: ['fish', 'seafood', 'meat', 'bread_bake', 'mushroom_veg'] },
+        { name: '帕瑪森焗烤', group: '少油煎烤與氣炸系', zone: 'oven', extraKcal: 30, avoidTags: ['dairy'], stepText: '撒上帕瑪森起司粉，190°C 焗烤 8–12 分鐘至金黃起泡。', allowedTypes: ['root', 'mushroom_veg', 'leafy_veg', 'bread_bake'] },
+
+        // 日式與中式風味烹調系 (10)
+        { name: '蒜香清炒', group: '日式與中式風味烹調系', zone: 'pan', extraKcal: 20, avoidTags: ['allium'], stepText: '微油爆香蒜片，中大火快炒 2 分鐘起鍋。', allowedTypes: ['leafy_veg', 'mushroom_veg', 'seafood', 'noodle'] },
+        { name: '蔥爆快炒', group: '日式與中式風味烹調系', zone: 'pan', extraKcal: 22, avoidTags: ['allium'], stepText: '微油爆香蔥段，中大火快速翻炒 2 分鐘鎖住脆度。', allowedTypes: ['meat', 'seafood', 'leafy_veg', 'mushroom_veg', 'noodle'] },
+        { name: '醬燒', group: '日式與中式風味烹調系', zone: 'pan', extraKcal: 22, avoidTags: [], stepText: '煎香後淋入少許薄鹽醬油與清水，中小火收汁入味。', allowedTypes: ['meat', 'fish', 'tofu', 'mushroom_veg'] },
+        { name: '薄鹽滷製', group: '日式與中式風味烹調系', zone: 'steam', extraKcal: 12, avoidTags: [], stepText: '放入薄鹽滷汁中中小火滷煮 15–20 分鐘至入味。', allowedTypes: ['meat', 'tofu', 'seaweed'] },
+        { name: '日式照燒', group: '日式與中式風味烹調系', zone: 'pan', extraKcal: 26, avoidTags: [], stepText: '雙面煎上色後淋入薄鹽照燒醬，小火收汁裹勻。', allowedTypes: ['meat', 'fish', 'tofu'] },
+        { name: '味噌燒', group: '日式與中式風味烹調系', zone: 'pan', extraKcal: 22, avoidTags: ['soy'], stepText: '均勻刷上薄層調稀味噌醬，中小火慢煎至微焦冒泡。', allowedTypes: ['fish', 'meat', 'tofu', 'mushroom_veg'] },
+        { name: '和風胡麻拌', group: '日式與中式風味烹調系', zone: 'cold', extraKcal: 24, avoidTags: ['nut'], stepText: '瀝乾水分後擺盤，淋上適量無糖胡麻醬拌勻。', allowedTypes: ['noodle', 'tofu', 'salad_veg', 'leafy_veg', 'seaweed'] },
+        { name: '柚子油醋拌', group: '日式與中式風味烹調系', zone: 'cold', extraKcal: 15, avoidTags: [], stepText: '洗淨瀝乾擺盤，淋上清爽柚子油醋醬提香。', allowedTypes: ['noodle', 'salad_veg', 'leafy_veg', 'seaweed', 'legume'] },
+        { name: '泰式酸辣拌', group: '日式與中式風味烹調系', zone: 'cold', extraKcal: 12, avoidTags: ['spicy'], stepText: '拌入檸檬汁、少許魚露與辣椒碎，酸辣開胃。', allowedTypes: ['seafood', 'noodle', 'salad_veg', 'seaweed'] },
+        { name: '韓式微辣拌', group: '日式與中式風味烹調系', zone: 'cold', extraKcal: 18, avoidTags: ['spicy'], stepText: '拌入少許韓式辣醬與白芝麻，均勻裹上微辣風味。', allowedTypes: ['noodle', 'tofu', 'leafy_veg', 'seaweed'] }
+      ];
+      const COOK_MAP = new Map(COOK_METHODS.map(c => [c.name, c]));
+      const COOK_GROUP_NAMES = ['清淡原味與低溫系', '少油煎烤與氣炸系', '日式與中式風味烹調系'];
+
+      const MEALS = [
+        { id: 'breakfast', emoji: '🌅', name: '早餐' },
+        { id: 'lunch', emoji: '☀️', name: '午餐' },
+        { id: 'dinner', emoji: '🌙', name: '晚餐' }
+      ];
+
+      const MODES = [
+        { id: 'random', emoji: '🎲', name: '主廚隨機配餐', desc: '自動抽出均衡多樣菜色與健康料理法' },
+        { id: 'fridge', emoji: '🧊', name: '冰箱現有食材搭配', desc: '輸入家裡現有食材，由主廚補足缺少營養' },
+        { id: 'manual', emoji: '🥗', name: '手動自選食材', desc: '跳至專屬自選頁，從 204 種原型食材自由挑選' }
+      ];
+
+      const GOALS = [
+        { id: 'slim', emoji: '🔥', name: '纖體瘦身', defKcal: 500, ratio: { p: 0.35, c: 0.35, f: 0.30 }, tip: '高蛋白低負擔，提升飽足感並穩定熱量赤字' },
+        { id: 'bulk', emoji: '💪', name: '增肌健身', defKcal: 780, ratio: { p: 0.34, c: 0.44, f: 0.22 }, tip: '充足優質蛋白搭配複合碳水，支援肌肉修復成長' },
+        { id: 'keep', emoji: '⚖️', name: '體態維持', defKcal: 640, ratio: { p: 0.28, c: 0.44, f: 0.28 }, tip: '四大營養素黃金均衡比例，穩定能量' },
+        { id: 'care', emoji: '🌿', name: '日常保養', defKcal: 580, ratio: { p: 0.26, c: 0.44, f: 0.30 }, tip: '重視植化素、高纖蔬菜與優質好油的抗發炎搭配' },
+        { id: 'med', emoji: '🩺', name: '特定身體照護', defKcal: 550, ratio: { p: 0.28, c: 0.42, f: 0.30 }, tip: '溫和低 GI 原型食材，減少精緻糖與高油負擔' }
+      ];
+
+      const AVOIDS = [
+        { id: 'beef', name: '牛肉' }, { id: 'pork', name: '豬肉' }, { id: 'shell', name: '海鮮甲殼' },
+        { id: 'fish', name: '魚類' }, { id: 'dairy', name: '乳製品' }, { id: 'egg', name: '蛋類' },
+        { id: 'nut', name: '堅果種子' }, { id: 'gluten', name: '麩質' }, { id: 'soy', name: '豆製品' },
+        { id: 'shroom', name: '菇類' }, { id: 'cold', name: '生冷水果' }, { id: 'allium', name: '辛香/蔥蒜' },
+        { id: 'spicy', name: '辣味' }
+      ];
+
+      /* =========================================================
+         3. 應用程式狀態與防呆記憶
+         ========================================================= */
+      const state = {
+        step: 1,
+        meal: 'lunch',
+        mode: 'random',
+        goal: 'keep',
+        targetKcal: 640,
+        avoidTags: new Set(),
+        avoidIds: new Set(),
+        limitMode: 'normal',
+        maxItems: 10,
+        counts: { p: 2, c: 2, f: 2, v: 3 },
+        catLocked: { p: false, c: false, f: false, v: false },
+        fridgeText: '',
+        fridgeAutoFill: true,
+        pickedIds: new Set(),
+        s4CatTab: 'p',
+        s4Search: '',
+        plate: [],
+        includeCookKcal: true,
+        showAnimeLabels: true,
+        showRealLabels: true,
+        includeMenuCard: false,
+        plateSeed: 1,
+        modalCat: 'p',
+        modalSearch: ''
+      };
+
+      function loadAvoidMemory() {
+        try {
+          const raw = localStorage.getItem('wtb_avoid_v4');
+          if (!raw) return;
+          const obj = JSON.parse(raw);
+          if (Array.isArray(obj.tags)) state.avoidTags = new Set(obj.tags);
+          if (Array.isArray(obj.ids)) state.avoidIds = new Set(obj.ids);
+        } catch (e) {}
+      }
+      function saveAvoidMemory() {
+        try {
+          localStorage.setItem('wtb_avoid_v4', JSON.stringify({
+            tags: Array.from(state.avoidTags),
+            ids: Array.from(state.avoidIds)
+          }));
+        } catch (e) {}
+      }
+      loadAvoidMemory();
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      /* =========================================================
+         4. 嚴格料理法相容性與營養計算
+         ========================================================= */
+      function isAvoided(ing) {
+        if (state.avoidIds.has(ing.id)) return true;
+        return ing.tags.some(t => state.avoidTags.has(t));
+      }
+
+      function getPool(cat) {
+        return INGREDIENTS.filter(x => x.cat === cat && !isAvoided(x));
+      }
+
+      function getAllowedCooksFor(ing, respectAvoid = true) {
+        let list = COOK_METHODS.filter(cm => cm.allowedTypes.includes(ing.cookType));
+        if (respectAvoid) {
+          const safe = list.filter(cm => !cm.avoidTags.some(t => state.avoidTags.has(t)));
+          if (safe.length) list = safe;
+        }
+        if (!list.length) {
+          list = [COOK_MAP.get('直接鮮食') || COOK_METHODS[0]];
+        }
+        return list;
+      }
+
+      function pickCompatibleCook(ing) {
+        const list = getAllowedCooksFor(ing, true);
+        return list[Math.floor(Math.random() * list.length)].name;
+      }
+
+      function itemNut(it) {
+        const ing = ING_MAP.get(it.id);
+        if (!ing) return { kcal: 0, p: 0, c: 0, f: 0 };
+        const r = it.g / 100;
+        const cm = COOK_MAP.get(it.cook);
+        const extra = (state.includeCookKcal && cm) ? (cm.extraKcal * r) : 0;
+        return {
+          kcal: Math.round(ing.kcal * r + extra),
+          p: +(ing.p * r).toFixed(1),
+          c: +(ing.c * r).toFixed(1),
+          f: +(ing.f * r + (extra > 0 ? extra / 9 : 0)).toFixed(1)
+        };
+      }
+
+      function plateTotals() {
+        let kcal = 0, p = 0, c = 0, f = 0;
+        state.plate.forEach(it => {
+          const n = itemNut(it);
+          kcal += n.kcal; p += n.p; c += n.c; f += n.f;
+        });
+        return { kcal: Math.round(kcal), p: +p.toFixed(1), c: +c.toFixed(1), f: +f.toFixed(1) };
+      }
+
+      function balanceWeights() {
+        if (!state.plate.length) return;
+        const gObj = GOALS.find(g => g.id === state.goal) || GOALS[2];
+        const byCat = { p: [], c: [], f: [], v: [] };
+        state.plate.forEach(it => {
+          const ing = ING_MAP.get(it.id);
+          if (ing) byCat[ing.cat].push({ it, ing });
+        });
+        const catShare = { p: gObj.ratio.p, c: gObj.ratio.c, f: gObj.ratio.f * 0.78, v: 0.10 };
+        let activeShare = 0;
+        CATS.forEach(cat => { if (byCat[cat].length) activeShare += catShare[cat]; });
+        if (activeShare <= 0) activeShare = 1;
+
+        CATS.forEach(cat => {
+          const arr = byCat[cat];
+          if (!arr.length) return;
+          const catKcal = (state.targetKcal * (catShare[cat] / activeShare)) / arr.length;
+          arr.forEach(({ it, ing }) => {
+            if (it.locked) return;
+            const cm = COOK_MAP.get(it.cook);
+            const effKcal = ing.kcal + (state.includeCookKcal && cm ? cm.extraKcal : 0);
+            const rawG = effKcal > 0 ? (catKcal / effKcal) * 100 : ing.defG;
+            const minG = cat === 'f' ? 10 : 35;
+            const maxG = cat === 'f' ? 45 : 220;
+            it.g = Math.max(10, Math.round(Math.max(minG, Math.min(maxG, rawG)) / 5) * 5);
+          });
+        });
+      }
+
+      function pickRandomFrom(pool, count, excludeIds) {
+        const avail = pool.filter(x => !excludeIds.has(x.id));
+        const res = [];
+        for (let i = 0; i < count && avail.length; i++) {
+          const idx = Math.floor(Math.random() * avail.length);
+          res.push(avail.splice(idx, 1)[0]);
+        }
+        return res;
+      }
+
+      function generatePlateFromStep4() {
+        if (state.mode === 'manual') {
+          if (state.pickedIds.size === 0) {
+            toast('請至少自選 1 樣食材再進入擺盤微調');
+            return false;
+          }
+          state.plate = Array.from(state.pickedIds).map(id => {
+            const ing = ING_MAP.get(id);
+            return { id, g: ing.defG, cook: pickCompatibleCook(ing), locked: false };
+          });
+          balanceWeights();
+          return true;
+        }
+        if (state.mode === 'fridge') {
+          const chosen = Array.from(state.pickedIds).map(id => ING_MAP.get(id)).filter(Boolean);
+          if (!chosen.length && !state.fridgeAutoFill) {
+            toast('請先輸入或勾選冰箱現有食材');
+            return false;
+          }
+          const used = new Set(chosen.map(x => x.id));
+          const list = chosen.map(ing => ({ id: ing.id, g: ing.defG, cook: pickCompatibleCook(ing), locked: true }));
+          if (state.fridgeAutoFill) {
+            const targetMin = { p: 2, c: 1, f: 1, v: 2 };
+            CATS.forEach(cat => {
+              const cur = list.filter(it => ING_MAP.get(it.id).cat === cat).length;
+              const need = Math.max(0, targetMin[cat] - cur);
+              if (need > 0) {
+                pickRandomFrom(getPool(cat), need, used).forEach(ing => {
+                  used.add(ing.id);
+                  list.push({ id: ing.id, g: ing.defG, cook: pickCompatibleCook(ing), locked: false });
+                });
+              }
+            });
+          }
+          state.plate = list;
+          balanceWeights();
+          return true;
+        }
+        const used = new Set();
+        const list = [];
+        CATS.forEach(cat => {
+          pickRandomFrom(getPool(cat), state.counts[cat] || 0, used).forEach(ing => {
+            used.add(ing.id);
+            list.push({ id: ing.id, g: ing.defG, cook: pickCompatibleCook(ing), locked: false });
+          });
+        });
+        if (!list.length) {
+          toast('目前設定為 0 樣菜，請至少設定 1 樣');
+          return false;
+        }
+        state.plate = list;
+        balanceWeights();
+        return true;
+      }
+
+      /* =========================================================
+         5. 9 張真實素材圖載入 ＋ 視覺特徵自動辨識引擎
+         ========================================================= */
+      const IMG_KEYS = ['plate', 'prot', 'prote', 'grain', 'starch', 'oil', 'pro', 'veg', 'vege'];
+      const loadedImgs = {};
+      const cutoutCache = new Map();
+      let pendingSingleKey = null;
+
+      function isKeyLoaded(k) {
+        return !!(loadedImgs[k] && loadedImgs[k].complete && loadedImgs[k].naturalWidth > 0);
+      }
+
+      function loadedCount() {
+        return IMG_KEYS.filter(isKeyLoaded).length;
+      }
+
+      function normalizeFileKey(name) {
+        return String(name || '')
+          .toLowerCase()
+          .replace(/\.[^.]+$/, '')
+          .replace(/\s*\(\d+\)\s*$/, '')
+          .trim();
+      }
+
+      function analyzeImageVisuals(img) {
+        const w = img.naturalWidth || 1, h = img.naturalHeight || 1;
+        const ratio = w / h;
+        const S = 200;
+        const off = document.createElement('canvas');
+        off.width = S; off.height = S;
+        const ctx = off.getContext('2d');
+        ctx.drawImage(img, 0, 0, S, S);
+        const d = ctx.getImageData(0, 0, S, S).data;
+
+        const corners = [[0, 0], [S - 6, 0], [0, S - 6], [S - 6, S - 6]];
+        let cornerLumSum = 0, cornerCnt = 0;
+        corners.forEach(([cx, cy]) => {
+          for (let y = cy; y < cy + 6; y++) {
+            for (let x = cx; x < cx + 6; x++) {
+              const p = (y * S + x) * 4;
+              cornerLumSum += 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+              cornerCnt++;
+            }
+          }
+        });
+        const cornerLum = cornerLumSum / Math.max(1, cornerCnt);
+        const isPlate = (cornerLum < 225) || (ratio > 1.12) || (ratio < 0.88);
+
+        const cells = [];
+        let greenCells = 0, paleCells = 0, brownCells = 0, redCells = 0, purpleCells = 0;
+        for (let r = 0; r < 5; r++) {
+          const rowArr = [];
+          for (let c = 0; c < 5; c++) {
+            let cnt = 0, gP = 0, rP = 0, oP = 0, yP = 0, purP = 0, dkP = 0, palP = 0, brP = 0;
+            const x0 = c * 40 + 8, y0 = r * 40 + 8;
+            for (let y = y0; y < y0 + 24; y++) {
+              for (let x = x0; x < x0 + 24; x++) {
+                const p = (y * S + x) * 4;
+                const R = d[p], G = d[p + 1], B = d[p + 2];
+                if (R > 235 && G > 235 && B > 235) continue;
+                cnt++;
+                const lum = 0.299 * R + 0.587 * G + 0.114 * B;
+                const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+                const sat = mx > 0 ? (mx - mn) / mx : 0;
+                if (G > R + 10 && G > B + 10) gP++;
+                if (R > G + 28 && R > B + 28) rP++;
+                if (R > G + 15 && G > B + 15 && R > 145) oP++;
+                if (R > 165 && G > 140 && B < 115 && Math.abs(R - G) < 48) yP++;
+                if (R > G + 8 && B > G + 8 && R < 190) purP++;
+                if (lum < 85) dkP++;
+                if (lum > 185 && sat < 0.24) palP++;
+                if (R > G && G > B && lum >= 70 && lum <= 185) brP++;
+              }
+            }
+            const div = Math.max(1, cnt);
+            const st = {
+              cnt, green: gP / div, red: rP / div, orange: oP / div,
+              yellow: yP / div, purple: purP / div, dark: dkP / div,
+              pale: palP / div, brown: brP / div
+            };
+            if (st.green > 0.35) greenCells++;
+            if (st.pale > 0.38 || cnt < 60) paleCells++;
+            if (st.brown > 0.35) brownCells++;
+            if (st.red > 0.22) redCells++;
+            if (st.purple > 0.18) purpleCells++;
+            rowArr.push(st);
+          }
+          cells.push(rowArr);
+        }
+        return { isPlate, cornerLum, cells, greenCells, paleCells, brownCells, redCells, purpleCells };
+      }
+
+      function scoreGridForKey(f, key) {
+        const C = f.cells;
+        if (key === 'veg') return f.greenCells * 4.5 - f.redCells * 6 - f.purpleCells * 6 - C[4][4].dark * 8;
+        if (key === 'vege') return (C[2][3].red + C[2][4].red) * 32 + C[1][4].orange * 22 + (C[3][2].green + C[3][3].green + C[3][4].green + C[1][2].green) * 14 - (f.greenCells > 15 ? 40 : 0);
+        if (key === 'grain') return C[1][2].purple * 45 + (C[0][1].dark + C[4][2].dark) * 20 + (C[3][0].yellow + C[3][1].yellow) * 18 + C[0][0].pale * 12 - f.greenCells * 1.5;
+        if (key === 'oil') return (C[0][0].green + C[0][1].green) * 24 + (C[1][4].dark + C[4][4].dark) * 22 + f.brownCells * 1.6 - f.redCells * 6 - f.purpleCells * 6 - (f.greenCells > 10 ? 30 : 0);
+        if (key === 'pro') {
+          const ws = [C[0][1], C[0][3], C[0][4], C[1][1], C[2][1], C[2][2], C[2][3], C[4][0]].reduce((s, x) => s + x.pale, 0);
+          return ws * 11 + (C[2][4].orange + C[2][4].red + C[3][1].orange + C[3][1].red) * 18 + f.paleCells * 1.8 - f.greenCells * 2;
+        }
+        if (key === 'starch') return C[4][4].dark * 24 + (C[2][4].orange + C[3][1].orange + C[3][4].yellow) * 20 + (f.greenCells === 0 ? 16 : -f.greenCells * 4) + f.paleCells * 1.1 - C[1][2].purple * 25 - (C[0][0].green + C[0][1].green) * 15;
+        if (key === 'prot') {
+          const ty = C[0][0].yellow + C[0][1].yellow + C[0][2].yellow + C[0][3].yellow;
+          return (C[0][0].orange + C[0][0].red) * 24 + (C[1][1].orange + C[3][2].orange) * 16 + (C[3][1].red + C[3][3].red + C[3][3].purple) * 16 - ty * 10 - C[3][3].green * 20 - f.greenCells * 2.5;
+        }
+        if (key === 'prote') {
+          const ty = C[0][0].yellow + C[0][1].yellow + C[0][2].yellow + C[0][3].yellow;
+          const mb = C[1][0].brown + C[1][1].brown + C[1][3].brown + C[2][2].brown + C[2][4].brown;
+          return C[3][3].green * 34 + C[4][1].dark * 26 + ty * 14 + mb * 5 - (f.greenCells > 8 ? 25 : 0);
+        }
+        return 0;
+      }
+
+      function autoMatchUnmatchedImages(unmatchedImgs, availableKeys) {
+        const assigned = {};
+        const avail = new Set(availableKeys);
+        const features = unmatchedImgs.map(img => ({ img, f: analyzeImageVisuals(img) }));
+        let remaining = features;
+
+        if (avail.has('plate')) {
+          const plateCands = features.filter(x => x.f.isPlate);
+          if (plateCands.length > 0) {
+            plateCands.sort((a, b) => a.f.cornerLum - b.f.cornerLum);
+            assigned.plate = plateCands[0].img;
+            avail.delete('plate');
+            remaining = features.filter(x => x !== plateCands[0]);
+          }
+        }
+
+        const targetKeys = Array.from(avail).filter(k => k !== 'plate');
+        const M = remaining.length, K = targetKeys.length;
+        if (M === 0 || K === 0) return assigned;
+
+        const scores = remaining.map(x => targetKeys.map(k => scoreGridForKey(x.f, k)));
+        const numStates = 1 << K;
+        let dp = new Float64Array(numStates).fill(-1e9);
+        const parent = Array.from({ length: M }, () => new Int16Array(numStates).fill(-1));
+        dp[0] = 0;
+
+        for (let i = 0; i < M; i++) {
+          const nextDp = new Float64Array(numStates).fill(-1e9);
+          for (let mask = 0; mask < numStates; mask++) {
+            if (dp[mask] <= -1e8) continue;
+            for (let j = 0; j < K; j++) {
+              if (mask & (1 << j)) continue;
+              const nMask = mask | (1 << j);
+              const val = dp[mask] + scores[i][j];
+              if (val > nextDp[nMask]) {
+                nextDp[nMask] = val;
+                parent[i][nMask] = j;
+              }
+            }
+          }
+          dp = nextDp;
+        }
+
+        let bestMask = 0, bestVal = -1e9;
+        for (let mask = 0; mask < numStates; mask++) {
+          if (dp[mask] > bestVal) { bestVal = dp[mask]; bestMask = mask; }
+        }
+        if (bestVal > -1e8) {
+          let curMask = bestMask;
+          for (let i = M - 1; i >= 0; i--) {
+            const j = parent[i][curMask];
+            if (j >= 0) {
+              assigned[targetKeys[j]] = remaining[i].img;
+              curMask ^= (1 << j);
+            }
+          }
+        }
+        return assigned;
+      }
+
+      function updateImgBanner() {
+        const status = document.getElementById('s6-img-status');
+        const pills = document.getElementById('s6-img-pills');
+        const banner = document.getElementById('s6-img-banner');
+        if (!status || !pills) return;
+        const cnt = loadedCount();
+        if (cnt >= 9) {
+          status.textContent = '✓ 已載入全部 9 / 9 張真實素材圖';
+          status.style.color = 'var(--forest)';
+          if (banner) { banner.style.borderStyle = 'solid'; banner.style.borderColor = '#B8D9C5'; }
+        } else {
+          status.textContent = `已載入 ${cnt} / 9 張真實素材圖`;
+          status.style.color = cnt > 0 ? 'var(--terra-d)' : 'var(--mid)';
+        }
+        pills.innerHTML = IMG_KEYS.map(k => {
+          const ok = isKeyLoaded(k);
+          const thumbHtml = ok ? `<img src="${loadedImgs[k].src}" class="img-pill-thumb" alt="${k}" />` : '';
+          return `<button type="button" class="img-pill ${ok ? 'ok' : ''}" data-imgpill="${k}">${thumbHtml}<span>${ok ? '✓' : '✕'} ${k}</span></button>`;
+        }).join('');
+      }
+
+      function preloadImgs() {
+        const exts = ['jpg', 'jpeg', 'png'];
+        IMG_KEYS.forEach(key => {
+          let idx = 0;
+          const tryNext = () => {
+            const img = new Image();
+            img.onload = () => {
+              loadedImgs[key] = img;
+              cutoutCache.clear();
+              updateImgBanner();
+              if (state.step === 6) requestAnimationFrame(renderRealPlatter);
+            };
+            img.onerror = () => {
+              idx++;
+              if (idx < exts.length) tryNext();
+              else updateImgBanner();
+            };
+            img.src = `./${key}.${exts[idx]}`;
+          };
+          tryNext();
+        });
+      }
+
+      function getCleanCutout(ing) {
+        const sheet = loadedImgs[ing.imgKey];
+        if (!sheet || !sheet.complete || !sheet.naturalWidth) return null;
+        const ck = `${ing.imgKey}_${ing.row}_${ing.col}`;
+        if (cutoutCache.has(ck)) return cutoutCache.get(ck);
+
+        try {
+          const cw = sheet.naturalWidth / 5;
+          const ch = sheet.naturalHeight / 5;
+          const mx = cw * 0.02, my = ch * 0.02;
+          const sx = ing.col * cw + mx, sy = ing.row * ch + my;
+          const sw = Math.max(16, Math.round(cw - mx * 2));
+          const sh = Math.max(16, Math.round(ch - my * 2));
+
+          const scale = Math.min(1, 420 / Math.max(sw, sh));
+          const w = Math.max(16, Math.round(sw * scale));
+          const h = Math.max(16, Math.round(sh * scale));
+
+          const off = document.createElement('canvas');
+          off.width = w; off.height = h;
+          const octx = off.getContext('2d');
+          octx.drawImage(sheet, sx, sy, sw, sh, 0, 0, w, h);
+
+          const imgData = octx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+          const total = w * h;
+          const vis = new Uint8Array(total);
+          const bg = new Uint8Array(total);
+          const q = new Int32Array(total);
+          let head = 0, tail = 0;
+
+          const isBg = idx => {
+            const p = idx * 4;
+            const r = d[p], g = d[p + 1], b = d[p + 2];
+            const mxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
+            const mnC = r < g ? (r < b ? r : b) : (g < b ? g : b);
+            return r > 212 && g > 212 && b > 212 && (mxC - mnC) < 24;
+          };
+
+          const push = (x, y) => {
+            const idx = y * w + x;
+            if (vis[idx]) return;
+            vis[idx] = 1;
+            if (isBg(idx)) { bg[idx] = 1; q[tail++] = idx; }
+          };
+
+          for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+          for (let y = 1; y < h - 1; y++) { push(0, y); push(w - 1, y); }
+
+          while (head < tail) {
+            const cur = q[head++];
+            const cx = cur % w, cy = (cur - cx) / w;
+            if (cx > 0) push(cx - 1, cy);
+            if (cx < w - 1) push(cx + 1, cy);
+            if (cy > 0) push(cx, cy - 1);
+            if (cy < h - 1) push(cx, cy + 1);
+          }
+
+          for (let i = 0; i < total; i++) {
+            if (bg[i]) d[i * 4 + 3] = 0;
+          }
+
+          // 2 層邊緣羽化去白邊
+          for (let pass = 0; pass < 2; pass++) {
+            const edge = [];
+            for (let y = 1; y < h - 1; y++) {
+              for (let x = 1; x < w - 1; x++) {
+                const idx = y * w + x;
+                if (d[idx * 4 + 3] === 0) continue;
+                if (
+                  d[(idx - 1) * 4 + 3] === 0 || d[(idx + 1) * 4 + 3] === 0 ||
+                  d[(idx - w) * 4 + 3] === 0 || d[(idx + w) * 4 + 3] === 0
+                ) {
+                  const p = idx * 4;
+                  const r = d[p], g = d[p + 1], b = d[p + 2];
+                  const mxC = Math.max(r, g, b), mnC = Math.min(r, g, b);
+                  if (r > 196 && g > 196 && b > 196 && (mxC - mnC) < 28) edge.push(idx);
+                }
+              }
+            }
+            for (let k = 0; k < edge.length; k++) {
+              const p = edge[k] * 4;
+              d[p + 3] = pass === 0 ? 0 : Math.round(d[p + 3] * 0.45);
+            }
+          }
+          octx.putImageData(imgData, 0, 0);
+
+          let minX = w, minY = h, maxX = 0, maxY = 0, found = false;
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              if (d[(y * w + x) * 4 + 3] > 20) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+                found = true;
+              }
+            }
+          }
+          if (!found) return off;
+          const cw2 = maxX - minX + 1, ch2 = maxY - minY + 1;
+          const tight = document.createElement('canvas');
+          tight.width = cw2; tight.height = ch2;
+          tight.getContext('2d').drawImage(off, minX, minY, cw2, ch2, 0, 0, cw2, ch2);
+          cutoutCache.set(ck, tight);
+          return tight;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      /* =========================================================
+         6. 零重疊物理擺盤演算法
+         ========================================================= */
+      function layoutNodes(items, R_IN, cx, cy, gap, isLarge) {
+        const list = items.map((it, idx) => ({ it, ing: ING_MAP.get(it.id), idx })).filter(x => x.ing);
+        const n = list.length;
+        if (!n) return [];
+
+        const sector = { p: -Math.PI * 0.75, c: Math.PI * 0.75, f: 0.08, v: -Math.PI * 0.20 };
+        const wt = { p: 1.06, c: 1.04, v: 0.98, f: 0.85 };
+        const shift = (state.plateSeed - 1) * 0.48;
+
+        let sumW2 = 0;
+        list.forEach(x => {
+          x.w = (wt[x.ing.cat] || 1) * Math.max(0.88, Math.min(1.14, Math.sqrt((x.it.g || 80) / Math.max(20, x.ing.defG))));
+          sumW2 += x.w * x.w;
+        });
+
+        let baseR;
+        if (isLarge) {
+          if (n <= 6) baseR = Math.min(250, Math.max(210, Math.sqrt((0.70 * R_IN * R_IN) / Math.max(0.6, sumW2))));
+          else if (n <= 10) baseR = Math.min(200, Math.max(160, Math.sqrt((0.66 * R_IN * R_IN) / Math.max(0.6, sumW2))));
+          else baseR = Math.min(160, Math.sqrt((0.62 * R_IN * R_IN) / Math.max(0.6, sumW2)));
+        } else {
+          baseR = Math.min(R_IN * 0.32, Math.sqrt((0.52 * R_IN * R_IN) / Math.max(0.6, sumW2)));
+        }
+
+        const byCat = { p: [], c: [], f: [], v: [] };
+        list.forEach(x => byCat[x.ing.cat].push(x));
+
+        const nodes = [];
+        CATS.forEach(cat => {
+          const grp = byCat[cat];
+          grp.forEach((x, i) => {
+            const ang = sector[cat] + (i - (grp.length - 1) / 2) * 0.58 + shift;
+            const dist = n === 1 ? 0 : R_IN * (0.35 + (i % 2) * 0.23);
+            nodes.push({
+              it: x.it, ing: x.ing, idx: x.idx,
+              r: baseR * x.w,
+              x: cx + Math.cos(ang) * dist,
+              y: cy + Math.sin(ang) * dist,
+              rot: (((x.idx * 7 + state.plateSeed * 5) % 25) - 12)
+            });
+          });
+        });
+
+        for (let pass = 0; pass < 4; pass++) {
+          for (let iter = 0; iter < 110; iter++) {
+            let moved = false;
+            for (let i = 0; i < nodes.length; i++) {
+              for (let j = i + 1; j < nodes.length; j++) {
+                const a = nodes[i], b = nodes[j];
+                let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+                const minD = a.r + b.r + gap;
+                if (d < minD) {
+                  moved = true;
+                  if (d < 0.001) { dx = Math.cos(i + j + 1); dy = Math.sin(i + j + 1); d = 1; }
+                  const push = (minD - d) * 0.52;
+                  const nx = dx / d, ny = dy / d;
+                  a.x -= nx * push; a.y -= ny * push;
+                  b.x += nx * push; b.y += ny * push;
+                }
+              }
+            }
+            for (let i = 0; i < nodes.length; i++) {
+              const a = nodes[i], dx = a.x - cx, dy = a.y - cy, d = Math.hypot(dx, dy);
+              const maxD = Math.max(0, R_IN - a.r * 0.96);
+              if (d > maxD && d > 0.001) {
+                a.x = cx + (dx / d) * maxD;
+                a.y = cy + (dy / d) * maxD;
+              }
+            }
+            if (!moved) break;
+          }
+          let overlap = false;
+          for (let i = 0; i < nodes.length && !overlap; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+              if (Math.hypot(nodes[j].x - nodes[i].x, nodes[j].y - nodes[i].y) < nodes[i].r + nodes[j].r + gap - 4) {
+                overlap = true; break;
+              }
+            }
+          }
+          if (!overlap) break;
+          nodes.forEach(a => { a.r *= 0.92; });
+        }
+        return nodes;
+      }
+
+      /* =========================================================
+         7. 動漫風格食物向量圖示 (用於 Step 5 擺盤與卡片小圖示)
+         ========================================================= */
+      function animeFoodVector(ing, r) {
+        const ct = ing.cookType;
+        if (ct === 'fish') {
+          return `<rect x="${-r}" y="${-r*0.64}" width="${r*2}" height="${r*1.28}" rx="${r*0.38}" fill="#E67E53" stroke="#4A2B1D" stroke-width="2.2"/>
+                  <line x1="${-r*0.5}" y1="${-r*0.42}" x2="${-r*0.18}" y2="${r*0.42}" stroke="rgba(255,255,255,0.55)" stroke-width="2.2" stroke-linecap="round"/>
+                  <line x1="${r*0.1}" y1="${-r*0.42}" x2="${r*0.42}" y2="${r*0.42}" stroke="rgba(255,255,255,0.55)" stroke-width="2.2" stroke-linecap="round"/>`;
+        }
+        if (ct === 'meat') {
+          return `<rect x="${-r}" y="${-r*0.66}" width="${r*2}" height="${r*1.32}" rx="${r*0.42}" fill="#A64438" stroke="#3D1F18" stroke-width="2.2"/>
+                  <line x1="${-r*0.48}" y1="${-r*0.35}" x2="${-r*0.25}" y2="${r*0.35}" stroke="#D98A7C" stroke-width="2.5" stroke-linecap="round"/>
+                  <line x1="${0}" y1="${-r*0.35}" x2="${r*0.22}" y2="${r*0.35}" stroke="#D98A7C" stroke-width="2.5" stroke-linecap="round"/>`;
+        }
+        if (ct === 'seafood') {
+          return `<path d="M ${-r*0.7} ${r*0.2} A ${r*0.72} ${r*0.72} 0 1 1 ${r*0.55} ${r*0.4}" fill="none" stroke="#F08A6C" stroke-width="${r*0.52}" stroke-linecap="round"/>
+                  <path d="M ${-r*0.7} ${r*0.2} A ${r*0.72} ${r*0.72} 0 1 1 ${r*0.55} ${r*0.4}" fill="none" stroke="#4A2B1D" stroke-width="2" stroke-linecap="round"/>`;
+        }
+        if (ct === 'egg_ready') {
+          return `<ellipse cx="0" cy="0" rx="${r*0.92}" ry="${r*0.78}" fill="#FFFDF9" stroke="#5A4633" stroke-width="2.2"/>
+                  <circle cx="0" cy="0" r="${r*0.44}" fill="#F2AE30" stroke="#A66B14" stroke-width="1.5"/>`;
+        }
+        if (ct === 'tofu') {
+          return `<rect x="${-r*0.78}" y="${-r*0.68}" width="${r*1.56}" height="${r*1.36}" rx="${r*0.24}" fill="#F6E9D2" stroke="#5C4734" stroke-width="2.2"/>
+                  <circle cx="${-r*0.25}" cy="${-r*0.15}" r="1.8" fill="#8C735B"/>
+                  <circle cx="${r*0.25}" cy="${r*0.18}" r="1.8" fill="#8C735B"/>`;
+        }
+        if (ct === 'legume') {
+          return `<ellipse cx="${-r*0.36}" cy="0" rx="${r*0.52}" ry="${r*0.42}" fill="#4A423C" stroke="#2B241F" stroke-width="2"/>
+                  <ellipse cx="${r*0.36}" cy="${r*0.12}" rx="${r*0.52}" ry="${r*0.42}" fill="#5E544D" stroke="#2B241F" stroke-width="2"/>`;
+        }
+        if (ct === 'rice' || ct === 'mash') {
+          return `<ellipse cx="0" cy="0" rx="${r*0.96}" ry="${r*0.80}" fill="#EFE2C6" stroke="#5C4932" stroke-width="2.2"/>
+                  <circle cx="${-r*0.26}" cy="${-r*0.14}" r="2" fill="#5C4932"/>
+                  <circle cx="${r*0.22}" cy="${r*0.12}" r="2" fill="#5C4932"/>
+                  <circle cx="${0}" cy="${-r*0.25}" r="1.8" fill="#FFFDF9"/>`;
+        }
+        if (ct === 'root' || ct === 'bread_bake' || ct === 'bun_steam' || ct === 'snack_ready') {
+          return `<ellipse cx="${-r*0.24}" cy="${-r*0.12}" rx="${r*0.68}" ry="${r*0.48}" fill="#E6A93B" stroke="#5C4012" stroke-width="2.2"/>
+                  <ellipse cx="${r*0.26}" cy="${r*0.18}" rx="${r*0.64}" ry="${r*0.46}" fill="#F2BE54" stroke="#5C4012" stroke-width="2.2"/>`;
+        }
+        if (ct === 'noodle') {
+          return `<circle cx="0" cy="0" r="${r*0.85}" fill="#EED9B3" stroke="#5C4932" stroke-width="2.2"/>
+                  <path d="M ${-r*0.45} ${-r*0.2} Q 0 ${-r*0.55} ${r*0.45} ${-r*0.15} M ${-r*0.45} ${r*0.18} Q 0 ${r*0.55} ${r*0.45} ${r*0.12}" fill="none" stroke="#8C714D" stroke-width="2" stroke-linecap="round"/>`;
+        }
+        if (ct === 'oil_sauce') {
+          return `<circle cx="0" cy="0" r="${r*0.82}" fill="#FFFDF9" stroke="#5A4633" stroke-width="2.2"/>
+                  <circle cx="0" cy="0" r="${r*0.55}" fill="#6F8C46"/>
+                  <circle cx="${-r*0.16}" cy="${-r*0.16}" r="${r*0.12}" fill="rgba(255,255,255,0.6)"/>`;
+        }
+        if (ct === 'nut' || ct === 'cheese') {
+          return `<circle cx="0" cy="0" r="${r*0.84}" fill="#F6EEDB" stroke="#5A4633" stroke-width="2.2"/>
+                  <ellipse cx="${-r*0.24}" cy="${-r*0.16}" rx="${r*0.22}" ry="${r*0.14}" fill="#C89232" stroke="#5A4633" stroke-width="1.3"/>
+                  <ellipse cx="${r*0.24}" cy="${r*0.14}" rx="${r*0.22}" ry="${r*0.14}" fill="#B07A28" stroke="#5A4633" stroke-width="1.3"/>`;
+        }
+        if (ct === 'mushroom_veg') {
+          return `<path d="M ${-r*0.72} ${r*0.05} A ${r*0.72} ${r*0.62} 0 0 1 ${r*0.72} ${r*0.05} Z" fill="#EFE4D6" stroke="#4D3B2C" stroke-width="2.2"/>
+                  <rect x="${-r*0.22}" y="${r*0.05}" width="${r*0.44}" height="${r*0.58}" rx="4" fill="#FBF6EE" stroke="#4D3B2C" stroke-width="2"/>`;
+        }
+        if (ing.name.includes('番茄')) {
+          return `<circle cx="${-r*0.3}" cy="${-r*0.1}" r="${r*0.52}" fill="#E65A46" stroke="#4A1F18" stroke-width="2.2"/>
+                  <circle cx="${r*0.32}" cy="${r*0.15}" r="${r*0.5}" fill="#F06E5A" stroke="#4A1F18" stroke-width="2.2"/>`;
+        }
+        return `<circle cx="${-r*0.32}" cy="0" r="${r*0.58}" fill="#5A9A64" stroke="#24472B" stroke-width="2.2"/>
+                <circle cx="${r*0.32}" cy="0" r="${r*0.58}" fill="#76B57E" stroke="#24472B" stroke-width="2.2"/>
+                <circle cx="0" cy="${-r*0.24}" r="${r*0.52}" fill="#5A9A64" stroke="#24472B" stroke-width="2.2"/>`;
+      }
+
+      function miniIconSVG(ing) {
+        return `<svg class="dish-mini-svg" viewBox="-22 -22 44 44" xmlns="http://www.w3.org/2000/svg">${animeFoodVector(ing, 16)}</svg>`;
+      }
+
+      function renderAnimeSVG() {
+        const svg = document.getElementById('anime-svg');
+        if (!svg) return;
+        const nodes = layoutNodes(state.plate, 130, 210, 210, 8, false);
+
+        let out = `
+          <defs>
+            <radialGradient id="plG" cx="45%" cy="40%" r="58%">
+              <stop offset="0%" stop-color="#FFFDF9"/>
+              <stop offset="85%" stop-color="#F1E7D8"/>
+              <stop offset="100%" stop-color="#DFD0BC"/>
+            </radialGradient>
+          </defs>
+          <circle cx="210" cy="214" r="176" fill="rgba(58,46,37,0.08)"/>
+          <circle cx="210" cy="210" r="174" fill="url(#plG)" stroke="#D8C7B2" stroke-width="3"/>
+          <circle cx="210" cy="210" r="150" fill="none" stroke="#E5D7C5" stroke-width="1.5"/>
+        `;
+
+        nodes.forEach(nd => {
+          out += `<g transform="translate(${nd.x.toFixed(1)},${nd.y.toFixed(1)}) rotate(${nd.rot})">${animeFoodVector(nd.ing, nd.r)}</g>`;
+        });
+
+        if (state.showAnimeLabels) {
+          const left = nodes.filter(n => n.x < 210).sort((a, b) => a.y - b.y);
+          const right = nodes.filter(n => n.x >= 210).sort((a, b) => a.y - b.y);
+          const drawSide = (arr, isLeft) => {
+            const stepY = arr.length > 1 ? Math.min(34, 310 / (arr.length - 1)) : 0;
+            const startY = 210 - ((arr.length - 1) * stepY) / 2;
+            arr.forEach((nd, i) => {
+              const ly = Math.max(24, Math.min(396, startY + i * stepY));
+              const dotCol = CAT_META[nd.ing.cat].color;
+              const txt = `${nd.ing.name} ${nd.it.g}g`;
+              const bw = Math.min(132, txt.length * 9.5 + 22);
+              const bx = isLeft ? 6 : 414 - bw;
+              out += `<line x1="${nd.x.toFixed(1)}" y1="${nd.y.toFixed(1)}" x2="${isLeft ? bx + bw : bx}" y2="${ly.toFixed(1)}" stroke="#8C7B6B" stroke-width="1" stroke-dasharray="2.5,2.5"/>
+                      <circle cx="${nd.x.toFixed(1)}" cy="${nd.y.toFixed(1)}" r="2.6" fill="#FFF" stroke="#4A3C31" stroke-width="1.4"/>
+                      <rect x="${bx}" y="${(ly - 11).toFixed(1)}" width="${bw}" height="22" rx="11" fill="rgba(255,253,249,0.95)" stroke="#D8C7B4" stroke-width="1"/>
+                      <circle cx="${(bx + 10).toFixed(1)}" cy="${ly.toFixed(1)}" r="2.5" fill="${dotCol}"/>
+                      <text x="${(bx + 17).toFixed(1)}" y="${(ly + 3.6).toFixed(1)}" text-anchor="start" font-size="10.2" font-weight="700" fill="#3A2E25">${txt}</text>`;
+            });
+          };
+          drawSide(left, true);
+          drawSide(right, false);
+        }
+        svg.innerHTML = out;
+      }
+
+      /* =========================================================
+         8. Step 6 1680×1680 真實餐盤 Canvas (防邊緣切字 + 合成詳細菜單)
+         ========================================================= */
+      function drawFallbackFood(ctx, nd) {
+        const col = CAT_META[nd.ing.cat].color;
+        const r = nd.r * 0.85;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.beginPath();
+        ctx.arc(-r * 0.25, -r * 0.25, r * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function renderRealPlatter() {
+        const canvas = document.getElementById('real-canvas');
+        if (!canvas) return;
+        const W = 1680, PLATE_H = 1680, CX = 840, CY = 840;
+        const dishCount = state.plate.length;
+        const rows = Math.max(1, Math.ceil(dishCount / 2));
+        const cardH = state.includeMenuCard ? (340 + rows * 116 + 70) : 0;
+        const TOTAL_H = PLATE_H + cardH;
+
+        if (canvas.width !== W || canvas.height !== TOTAL_H) {
+          canvas.width = W;
+          canvas.height = TOTAL_H;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, W, TOTAL_H);
+
+        // 1. 底盤
+        if (isKeyLoaded('plate')) {
+          const pImg = loadedImgs.plate;
+          const sc = Math.max(W / pImg.naturalWidth, PLATE_H / pImg.naturalHeight);
+          const dw = pImg.naturalWidth * sc, dh = pImg.naturalHeight * sc;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, W, PLATE_H);
+          ctx.clip();
+          ctx.drawImage(pImg, (W - dw) / 2, (PLATE_H - dh) / 2, dw, dh);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#C6A37D';
+          ctx.fillRect(0, 0, W, PLATE_H);
+          const g = ctx.createRadialGradient(CX - 120, CY - 120, 120, CX, CY, 740);
+          g.addColorStop(0, '#F5EFE6');
+          g.addColorStop(0.85, '#E3D7C5');
+          g.addColorStop(1, '#C5B6A2');
+          ctx.save();
+          ctx.shadowColor = 'rgba(35,24,14,0.32)';
+          ctx.shadowBlur = 45;
+          ctx.shadowOffsetY = 18;
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(CX, CY, 710, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 2. 滿盤無重疊擺盤
+        const nodes = layoutNodes(state.plate, 580, CX, CY, 18, true);
+        nodes.forEach(nd => {
+          const maxD = nd.r * 2.02;
+          const cutout = getCleanCutout(nd.ing);
+          ctx.save();
+          ctx.translate(nd.x, nd.y);
+          ctx.rotate((nd.rot * Math.PI) / 180);
+          ctx.shadowColor = 'rgba(45, 32, 20, 0.22)';
+          ctx.shadowBlur = 22;
+          ctx.shadowOffsetX = 4;
+          ctx.shadowOffsetY = 10;
+
+          if (cutout) {
+            const asp = cutout.width / Math.max(1, cutout.height);
+            let dw = maxD, dh = maxD;
+            if (asp >= 1) dh = maxD / asp; else dw = maxD * asp;
+            const diag = Math.hypot(dw, dh);
+            const fit = diag > maxD * 1.16 ? (maxD * 1.16) / diag : 1;
+            ctx.drawImage(cutout, (-dw * fit) / 2, (-dh * fit) / 2, dw * fit, dh * fit);
+          } else {
+            drawFallbackFood(ctx, nd);
+          }
+          ctx.restore();
+        });
+
+        // 3. 左右導引線標示 (嚴格限制在 [28, W - bw - 28]，絕不切字)
+        if (state.showRealLabels) {
+          const left = nodes.filter(n => n.x < CX).sort((a, b) => a.y - b.y);
+          const right = nodes.filter(n => n.x >= CX).sort((a, b) => a.y - b.y);
+          const drawSide = (arr, isLeft) => {
+            const stepY = arr.length > 1 ? Math.min(120, 1140 / (arr.length - 1)) : 0;
+            const startY = CY - ((arr.length - 1) * stepY) / 2;
+            arr.forEach((nd, i) => {
+              const ly = Math.max(100, Math.min(PLATE_H - 100, startY + i * stepY));
+              const txt = `• ${nd.ing.name} (${nd.it.cook}) ${nd.it.g}g`;
+              let fontSize = 28;
+              ctx.font = `700 ${fontSize}px -apple-system, "PingFang TC", sans-serif`;
+              let tw = ctx.measureText(txt).width;
+              const maxTextW = 480;
+              while (tw > maxTextW && fontSize > 19) {
+                fontSize -= 2;
+                ctx.font = `700 ${fontSize}px -apple-system, "PingFang TC", sans-serif`;
+                tw = ctx.measureText(txt).width;
+              }
+              const bw = Math.min(W - 56, tw + 40);
+              const bh = 54;
+              const rawBx = isLeft ? 28 : W - 28 - bw;
+              const bx = Math.max(28, Math.min(W - bw - 28, rawBx));
+              const by = ly - bh / 2;
+
+              ctx.save();
+              ctx.strokeStyle = 'rgba(55,42,32,0.58)';
+              ctx.lineWidth = 3;
+              ctx.setLineDash([8, 8]);
+              ctx.beginPath();
+              ctx.moveTo(nd.x, nd.y);
+              ctx.lineTo(isLeft ? bx + bw : bx, ly);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              ctx.fillStyle = '#FFF';
+              ctx.strokeStyle = '#3B2E24';
+              ctx.lineWidth = 4;
+              ctx.beginPath();
+              ctx.arc(nd.x, nd.y, 8, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+
+              ctx.fillStyle = 'rgba(255,253,249,0.96)';
+              ctx.strokeStyle = '#D6C4B0';
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.roundRect(bx, by, bw, bh, 27);
+              ctx.fill(); ctx.stroke();
+
+              ctx.fillStyle = '#3A2E25';
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(txt, bx + 20, ly + 1);
+              ctx.restore();
+            });
+          };
+          drawSide(left, true);
+          drawSide(right, false);
+        }
+
+        // 4. 下方無縫合成 Warm Bistro 專屬詳細菜單卡片
+        if (state.includeMenuCard) {
+          const tot = plateTotals();
+          const mealObj = MEALS.find(m => m.id === state.meal);
+          const goalObj = GOALS.find(g => g.id === state.goal);
+          const y0 = PLATE_H;
+
+          ctx.fillStyle = '#F7F2EB';
+          ctx.fillRect(0, y0, W, cardH);
+
+          const pad = 44;
+          ctx.fillStyle = '#FDFBF7';
+          ctx.strokeStyle = '#E5DACB';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.roundRect(pad, y0 + 28, W - pad * 2, cardH - 64, 34);
+          ctx.fill(); ctx.stroke();
+
+          ctx.strokeStyle = '#EFE5D8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(pad + 14, y0 + 42, W - (pad + 14) * 2, cardH - 92, 24);
+          ctx.stroke();
+
+          ctx.fillStyle = '#3A2E25';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.font = '800 44px "Noto Serif TC", Georgia, serif';
+          ctx.fillText('🍽️ 暖桌食光 · 今日專屬菜單', pad + 48, y0 + 108);
+
+          const badgeTxt = `${mealObj.emoji} ${mealObj.name}  ·  ${goalObj.emoji} ${goalObj.name}  ·  共 ${dishCount} 道`;
+          ctx.font = '700 28px -apple-system, "PingFang TC", sans-serif';
+          const btw = ctx.measureText(badgeTxt).width;
+          ctx.fillStyle = '#FDF0E8';
+          ctx.strokeStyle = '#EBC4B4';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(W - pad - 48 - (btw + 44), y0 + 80, btw + 44, 54, 27);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#A64420';
+          ctx.fillText(badgeTxt, W - pad - 48 - btw - 22, y0 + 108);
+
+          ctx.fillStyle = '#F4EDE2';
+          ctx.beginPath();
+          ctx.roundRect(pad + 48, y0 + 162, W - (pad + 48) * 2, 108, 22);
+          ctx.fill();
+
+          ctx.fillStyle = '#2E5A44';
+          ctx.font = '800 48px Georgia, "Times New Roman", serif';
+          ctx.fillText(`${tot.kcal} kcal`, pad + 82, y0 + 216);
+
+          ctx.fillStyle = '#5E4F42';
+          ctx.font = '700 32px -apple-system, "PingFang TC", sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`蛋白質 ${tot.p}g   ｜   碳水 ${tot.c}g   ｜   脂肪 ${tot.f}g`, W - pad - 82, y0 + 216);
+
+          const listY = y0 + 306;
+          const colW = (W - (pad + 48) * 2 - 28) / 2;
+          const tagColors = {
+            p: { bg: '#FBE9E2', fg: '#B44825' },
+            c: { bg: '#FAF1D8', fg: '#9A6B11' },
+            f: { bg: '#EFE6F7', fg: '#6B428C' },
+            v: { bg: '#E5F3EA', fg: '#266041' }
+          };
+
+          state.plate.forEach((it, idx) => {
+            const ing = ING_MAP.get(it.id);
+            if (!ing) return;
+            const colIdx = idx % 2;
+            const rowIdx = Math.floor(idx / 2);
+            const ix = pad + 48 + colIdx * (colW + 28);
+            const iy = listY + rowIdx * 116;
+            const n = itemNut(it);
+            const tc = tagColors[ing.cat];
+
+            ctx.fillStyle = '#F7F2EB';
+            ctx.strokeStyle = '#E5DACB';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(ix, iy, colW, 98, 18);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = tc.bg;
+            ctx.beginPath();
+            ctx.roundRect(ix + 18, iy + 18, 92, 34, 8);
+            ctx.fill();
+            ctx.fillStyle = tc.fg;
+            ctx.textAlign = 'center';
+            ctx.font = '800 22px -apple-system, "PingFang TC", sans-serif';
+            ctx.fillText(CAT_META[ing.cat].label, ix + 64, iy + 36);
+
+            ctx.fillStyle = '#3A2E25';
+            ctx.textAlign = 'left';
+            ctx.font = '800 28px -apple-system, "PingFang TC", sans-serif';
+            ctx.fillText(ing.name, ix + 124, iy + 36);
+
+            ctx.fillStyle = '#C85A32';
+            ctx.font = '700 23px -apple-system, "PingFang TC", sans-serif';
+            ctx.fillText(`🍳 ${it.cook}  ·  ${it.g}g`, ix + 20, iy + 74);
+
+            ctx.fillStyle = '#3A2E25';
+            ctx.textAlign = 'right';
+            ctx.font = '800 27px -apple-system, "PingFang TC", sans-serif';
+            ctx.fillText(`${n.kcal} kcal`, ix + colW - 22, iy + 52);
+          });
+        }
+      }
+
+      function refreshSaveModalPreview() {
+        renderRealPlatter();
+        const canvas = document.getElementById('real-canvas');
+        const imgEl = document.getElementById('save-preview-img');
+        if (canvas && imgEl) imgEl.src = canvas.toDataURL('image/png');
+
+        const smLbl = document.getElementById('btn-sm-labels');
+        const smMc = document.getElementById('btn-sm-menucard');
+        if (smLbl) {
+          smLbl.textContent = `🏷️ 標示含料理方式：${state.showRealLabels ? '開' : '關'}`;
+          smLbl.classList.toggle('active-terra', state.showRealLabels);
+        }
+        if (smMc) {
+          smMc.textContent = `📋 合成詳細菜單(含料理方式)：${state.includeMenuCard ? '開' : '關'}`;
+          smMc.classList.toggle('active-forest', state.includeMenuCard);
+        }
+        const lblBtn = document.getElementById('btn-s6-labels');
+        const mcBtn = document.getElementById('btn-s6-menucard');
+        if (lblBtn) {
+          lblBtn.textContent = `🏷️ 標示：${state.showRealLabels ? '開' : '關'}`;
+          lblBtn.classList.toggle('active-terra', state.showRealLabels);
+        }
+        if (mcBtn) {
+          mcBtn.textContent = `📋 合成菜單營養美圖：${state.includeMenuCard ? '開' : '關'}`;
+          mcBtn.classList.toggle('active-forest', state.includeMenuCard);
+        }
+      }
+
+      /* =========================================================
+         9. 各步驟 UI 渲染函式
+         ========================================================= */
+      function renderHeaderAndNav() {
+        const s4Label = state.mode === 'manual' ? '自選食材' : (state.mode === 'fridge' ? '冰箱搭配' : '配餐設定');
+        const names = ['迎賓點餐', '健康目標', '忌口排除', s4Label, '擺盤微調', '專屬菜單'];
+        document.getElementById('step-bar').innerHTML = names.map((nm, i) => {
+          const n = i + 1;
+          const cls = n === state.step ? 'active' : (n < state.step ? 'done' : '');
+          const icon = n < state.step ? '✓' : n;
+          return `<button type="button" class="step-pill ${cls}" data-goto="${n}"><span class="num">${icon}</span>${nm}</button>`;
+        }).join('');
+
+        const prev = document.getElementById('btn-nav-prev');
+        const next = document.getElementById('btn-nav-next');
+        prev.classList.toggle('hidden', state.step === 1);
+        if (state.step === 6) {
+          prev.textContent = '← 返回擺盤微調';
+          next.textContent = '🔄 重新規劃新的一餐';
+        } else {
+          prev.textContent = '← 上一步';
+          const nextLabels = {
+            1: '下一步：健康目標 →',
+            2: '下一步：忌口排除 →',
+            3: `下一步：${s4Label} →`,
+            4: '生成餐盤，進入微調 →',
+            5: '✅ 選擇完畢 · 產生專屬菜單'
+          };
+          next.textContent = nextLabels[state.step];
+        }
+      }
+
+      function renderStep1() {
+        document.getElementById('s1-meals').innerHTML = MEALS.map(m => {
+          const sel = state.meal === m.id;
+          return `
+            <button type="button" class="opt-card center-top ${sel ? 'sel-terra' : ''}" data-meal="${m.id}">
+              <div class="opt-card-top"><span class="sel-badge">✓ 已選</span></div>
+              <div class="opt-emoji">${m.emoji}</div>
+              <div class="opt-name">${m.name}</div>
+            </button>`;
+        }).join('');
+
+        document.getElementById('s1-modes').innerHTML = MODES.map(m => {
+          const sel = state.mode === m.id;
+          return `
+            <button type="button" class="opt-card left ${sel ? 'sel-terra' : ''}" data-mode="${m.id}">
+              <div class="opt-card-top">
+                <span class="opt-emoji" style="margin:0;">${m.emoji}</span>
+                <span class="sel-badge">✓ 已選</span>
+              </div>
+              <div class="opt-name">${m.name}</div>
+              <div class="opt-desc">${m.desc}</div>
+            </button>`;
+        }).join('');
+      }
+
+      function renderStep2() {
+        document.getElementById('s2-goals').innerHTML = GOALS.map(g => {
+          const sel = state.goal === g.id;
+          return `
+            <button type="button" class="opt-card center-top ${sel ? 'sel-forest' : ''}" data-goal="${g.id}">
+              <div class="opt-card-top"><span class="sel-badge">✓ 已選</span></div>
+              <div class="opt-emoji">${g.emoji}</div>
+              <div class="opt-name">${g.name}</div>
+            </button>`;
+        }).join('');
+
+        const cur = GOALS.find(g => g.id === state.goal) || GOALS[2];
+        document.getElementById('s2-kcal-val').textContent = state.targetKcal;
+        document.getElementById('s2-kcal-slider').value = state.targetKcal;
+        document.getElementById('s2-goal-tip').textContent = `💡 ${cur.tip}`;
+        document.getElementById('s2-kcal-presets').innerHTML = [450, 600, 750, 900].map(k =>
+          `<button type="button" class="pill-btn ${state.targetKcal === k ? 'active-forest' : ''}" data-preset-kcal="${k}">${k} kcal</button>`
+        ).join('');
+      }
+
+      function renderStep3() {
+        const totalEx = state.avoidTags.size + state.avoidIds.size;
+        document.getElementById('s3-avoid-count').textContent = `${totalEx} 項排除`;
+
+        document.getElementById('s3-avoid-grid').innerHTML = AVOIDS.map(a => {
+          const ex = state.avoidTags.has(a.id);
+          return `<button type="button" class="avoid-pill ${ex ? 'excluded' : ''}" data-avoid-tag="${a.id}">${ex ? '✕ ' : ''}${a.name}</button>`;
+        }).join('');
+
+        const chips = [];
+        state.avoidTags.forEach(t => {
+          const obj = AVOIDS.find(a => a.id === t);
+          if (obj) chips.push(`<span class="chip-rm" data-rm-tag="${t}">✕ ${obj.name}</span>`);
+        });
+        state.avoidIds.forEach(id => {
+          const ing = ING_MAP.get(id);
+          if (ing) chips.push(`<span class="chip-rm" data-rm-id="${id}">✕ ${ing.name}</span>`);
+        });
+        document.getElementById('s3-excluded-chips').innerHTML = chips.length
+          ? chips.join('')
+          : '<span style="font-size:12.5px;color:var(--muted);">尚未排除任何項目</span>';
+      }
+
+      function renderStep4() {
+        const box = document.getElementById('s4-dynamic-body');
+        if (state.mode === 'random') {
+          const sum = CATS.reduce((s, c) => s + (state.counts[c] || 0), 0);
+          box.innerHTML = `
+            <div class="beige-panel">
+              <div class="serif" style="font-size:21px;font-weight:800;margin-bottom:4px;">🎲 隨機配餐設定</div>
+              <div style="font-size:13px;color:var(--mid);margin-bottom:10px;">自由設定各營養素件數 (0–30 樣) 與分類鎖定</div>
+              <div style="margin-bottom:14px;">
+                <span class="pill-btn" style="cursor:default;">設定 ${sum} 樣 ${state.limitMode === 'normal' ? `/ 建議上限 ${state.maxItems} 樣` : '/ 不限數量'}</span>
+              </div>
+
+              <div class="white-box">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                  <button type="button" class="pill-btn ${state.limitMode === 'normal' ? 'active-terra' : ''}" data-limit="normal">🎯 控制在正常數量</button>
+                  <button type="button" class="pill-btn ${state.limitMode === 'unlimited' ? 'active-terra' : ''}" data-limit="unlimited">∞ 完全不限制數量</button>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+                  <button type="button" class="pill-btn ${state.limitMode === 'normal' && state.maxItems === 6 ? 'active-terra' : ''}" data-rpreset="6">輕食 6 樣</button>
+                  <button type="button" class="pill-btn ${state.limitMode === 'normal' && state.maxItems === 8 ? 'active-terra' : ''}" data-rpreset="8">均衡 8 樣</button>
+                  <button type="button" class="pill-btn ${state.limitMode === 'normal' && state.maxItems === 10 ? 'active-terra' : ''}" data-rpreset="10">豐盛 10 樣</button>
+                  <button type="button" class="pill-btn ${state.limitMode === 'unlimited' ? 'active-terra' : ''}" data-rpreset="free">自由不限</button>
+                </div>
+                ${state.limitMode === 'normal' ? `
+                  <div style="border-top:1px dashed var(--border);padding-top:12px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                      <span style="font-size:13px;font-weight:700;">建議總樣數上限：</span>
+                      <div class="stepper-ctrl">
+                        <button type="button" class="step-btn" data-maxstep="-1">-</button>
+                        <strong style="color:var(--terra);min-width:44px;text-align:center;">${state.maxItems} 樣</strong>
+                        <button type="button" class="step-btn" data-maxstep="1">+</button>
+                      </div>
+                    </div>
+                    <input type="range" class="terra-range" id="s4-max-slider" min="4" max="20" step="1" value="${state.maxItems}" />
+                    <div style="font-size:11.5px;color:var(--muted);text-align:right;margin-top:4px;">手動加菜不禁止，超過僅溫馨提醒</div>
+                  </div>
+                ` : ''}
+              </div>
+
+              ${CATS.map(cat => `
+                <div class="stepper-row">
+                  <strong style="font-size:14.5px;display:flex;align-items:center;gap:8px;">
+                    <span class="dot" style="background:${CAT_META[cat].color};"></span>${CAT_META[cat].label}
+                  </strong>
+                  <div class="stepper-ctrl">
+                    <button type="button" class="step-btn" data-catstep="${cat}:-1">-</button>
+                    <span class="step-val-pill">${state.counts[cat]}</span>
+                    <button type="button" class="step-btn" data-catstep="${cat}:1">+</button>
+                    <button type="button" class="pill-btn ${state.catLocked[cat] ? 'active-gold' : ''}" data-catlock="${cat}" style="padding:6px 10px;font-size:12px;">${state.catLocked[cat] ? '🔒 已鎖' : '🔓 鎖定'}</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          return;
+        }
+
+        const isFridge = state.mode === 'fridge';
+        const pickedArr = Array.from(state.pickedIds).map(id => ING_MAP.get(id)).filter(Boolean);
+        const q = state.s4Search.trim().toLowerCase();
+        const list = INGREDIENTS.filter(x => !isAvoided(x) && (q ? x.name.toLowerCase().includes(q) : x.cat === state.s4CatTab));
+
+        box.innerHTML = `
+          <div class="beige-panel">
+            <div class="serif" style="font-size:21px;font-weight:800;margin-bottom:4px;">${isFridge ? '🧊 冰箱現有食材搭配' : '🥗 手動自選食材'}</div>
+            <div style="font-size:13px;color:var(--mid);margin-bottom:12px;">${isFridge ? '輸入家裡現有食材，或直接從下方點選加入' : '從 204 種台灣原型食材自由點選想吃的菜色'}</div>
+
+            ${isFridge ? `
+              <div class="white-box">
+                <textarea class="text-area" id="s4-fridge-text" rows="2" placeholder="輸入冰箱現有食材，用空白或逗號隔開（例如：鮭魚 花椰菜 地瓜 蛋）...">${state.fridgeText}</textarea>
+                <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+                  <button type="button" class="act-btn act-terra" id="btn-s4-parse" style="flex:0 0 auto;padding:8px 14px;">✨ 智慧辨識加入</button>
+                  <button type="button" class="pill-btn ${state.fridgeAutoFill ? 'active-forest' : ''}" id="btn-s4-autofill">
+                    ${state.fridgeAutoFill ? '✓ 主廚自動補足缺少營養素' : '只用我選的食材'}
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="white-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <strong style="font-size:13.5px;color:var(--forest);">✓ 已選 ${pickedArr.length} 樣食材</strong>
+                ${pickedArr.length ? `<button type="button" class="pill-btn" id="btn-s4-clear-picked" style="font-size:11.5px;padding:4px 9px;">清空重選</button>` : ''}
+              </div>
+              <div class="chip-list">
+                ${pickedArr.length ? pickedArr.map(x => `<span class="chip-ok" data-unpick="${x.id}">${x.name} ✕</span>`).join('') : '<span style="font-size:12px;color:var(--muted);">尚未選擇食材，請從下方點選</span>'}
+              </div>
+            </div>
+
+            <div class="white-box" style="margin-bottom:0;">
+              <input type="text" class="text-input" id="s4-search" value="${state.s4Search}" placeholder="搜尋 204 種原型食材..." />
+              <div class="cat-tabs">
+                ${CATS.map(c => `<button type="button" class="pill-btn ${state.s4CatTab === c ? 'active-forest' : ''}" data-s4tab="${c}" style="padding:6px 4px;font-size:12px;">${CAT_META[c].label} 51</button>`).join('')}
+              </div>
+              <div class="ing-grid">
+                ${list.map(x => {
+                  const pk = state.pickedIds.has(x.id);
+                  return `
+                    <button type="button" class="ing-card ${pk ? 'picked' : ''}" data-pick-ing="${x.id}">
+                      <div class="ing-card-top">
+                        <strong style="font-size:13px;">${x.name}</strong>
+                        ${pk ? '<span class="ing-picked-tag">✓ 已加入</span>' : ''}
+                      </div>
+                      <div style="font-size:11px;color:var(--muted);margin-top:3px;">${x.kcal} kcal / 100g</div>
+                    </button>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function updateStep5Macros() {
+        const t = plateTotals();
+        const pct = Math.min(100, Math.round((t.kcal / Math.max(1, state.targetKcal)) * 100));
+        const over = t.kcal > state.targetKcal * 1.1;
+
+        document.getElementById('s5-kcal-cur').textContent = t.kcal;
+        document.getElementById('s5-kcal-tgt').textContent = ` / ${state.targetKcal} kcal`;
+        const bar = document.getElementById('s5-kcal-bar');
+        bar.style.width = `${pct}%`;
+        bar.style.background = over ? 'var(--terra)' : 'var(--forest)';
+
+        document.getElementById('s5-macro-nums').innerHTML = `
+          <span style="color:var(--terra);">蛋 ${t.p}g</span>
+          <span style="color:#B07A18;">碳 ${t.c}g</span>
+          <span style="color:var(--mid);">脂 ${t.f}g</span>
+        `;
+
+        const pCal = t.p * 4, cCal = t.c * 4, fCal = t.f * 9;
+        const sumCal = Math.max(1, pCal + cCal + fCal);
+        document.getElementById('s5-macro-ratio').innerHTML = `
+          <div style="width:${(pCal / sumCal * 100).toFixed(1)}%;background:var(--terra);"></div>
+          <div style="width:${(cCal / sumCal * 100).toFixed(1)}%;background:var(--gold);"></div>
+          <div style="width:${(fCal / sumCal * 100).toFixed(1)}%;background:#5E4B3E;"></div>
+        `;
+      }
+
+      function buildCookSelectHTML(ing, curCook) {
+        let html = '';
+        COOK_GROUP_NAMES.forEach(grp => {
+          const items = COOK_METHODS.filter(cm => cm.group === grp);
+          if (!items.length) return;
+          html += `<optgroup label="${grp}">`;
+          items.forEach(cm => {
+            html += `<option value="${cm.name}" ${curCook === cm.name ? 'selected' : ''}>${cm.name}</option>`;
+          });
+          html += `</optgroup>`;
+        });
+        return html;
+      }
+
+      function getCookingInstruction(ing, cookName) {
+        const cm = COOK_MAP.get(cookName) || { zone: 'cold', stepText: '依個人喜好簡單調味擺盤即可享用。' };
+        const zone = cm.zone;
+        const ct = ing.cookType;
+        const nm = ing.name;
+
+        // 1. 油品、醬料、優格、酪梨、醃橄欖、煙燻鮭魚等 (oil_sauce)
+        if (ct === 'oil_sauce') {
+          if (nm.includes('油') && !nm.includes('奶油') && !nm.includes('油醋')) {
+            if (zone === 'cold') return '無需清洗或高溫加熱，於餐點擺盤完成後依克數均勻淋於主菜或時蔬上提味（若為椰子油可拌入溫熱主食融化）。';
+            return '作為該餐料理基底油使用，建議以中小火烹調避免超過發煙點。';
+          }
+          if (nm.includes('酪梨')) {
+            if (zone === 'cold') return '外皮洗淨剖半去籽後取出果肉切片或切丁，直接擺盤或淋上少許檸檬汁、油醋提味即可。';
+            return '酪梨適合冷食或微溫享用，建議於料理起鍋前再鋪上或擺盤搭配，避免久煮變苦。';
+          }
+          if (nm.includes('煙燻鮭魚')) {
+            if (zone === 'cold') return '即食拆封免清洗，依克數直接捲花或切片擺盤，可擠少許檸檬汁或撒黑胡椒提鮮。';
+            return '煙燻鮭魚為即食熟品，無需久煮，稍微溫熱回溫或直接擺盤搭配即可。';
+          }
+          if (zone === 'cold') return '無需清洗，依克數直接以小碟盛裝，或均勻淋抹於主菜、沙拉與主食旁搭配享用。';
+          return '無需清洗，於食材起鍋前拌入提味，或作為沾醬與烤物搭配享用。';
+        }
+
+        // 2. 堅果與種子類 (nut)
+        if (ct === 'nut') {
+          if (zone === 'cold') return '免清洗，依克數直接撒於沙拉、飯麵或配菜上增添酥脆口感與堅果香氣。';
+          return '免清洗，以 150°C 烘烤／氣炸或小火乾鍋翻炒 3–5 分鐘逼出香氣，注意勿烤焦。';
+        }
+
+        // 3. 起司類 (cheese)
+        if (ct === 'cheese') {
+          if (zone === 'cold') return '拆封免清洗，依克數切丁、切片或刨絲直接撒於餐盤上搭配享用。';
+          return '免清洗，鋪於主菜或時蔬表面，以 180°C 烘烤／氣炸 3–5 分鐘或小火微融至金黃牽絲。';
+        }
+
+        // 4. 熟蛋類：玉子燒、溏心蛋、水煮蛋、荷包蛋、茶碗蒸、鹹蛋 (egg_ready)
+        if (ct === 'egg_ready') {
+          if (zone === 'cold') return '熟食免清洗，依克數直接切塊或對半切開擺盤（冷藏熟食可先室溫回溫），撒少許黑胡椒或搭配醬汁享用。';
+          if (zone === 'steam') return '熟蛋類無需久煮，電鍋或蒸鍋微蒸 2–3 分鐘溫熱回溫即可保持軟嫩口感。';
+          return '熟蛋類免清洗，以平底鍋小火微煎 1 分鐘或 160°C 氣炸 2 分鐘回溫即可，避免過熟變老。';
+        }
+
+        // 5. 麵包、饅頭、點心即食類 (bread_bake, bun_steam, snack_ready)
+        if (ct === 'bread_bake' || ct === 'bun_steam' || ct === 'snack_ready') {
+          if (zone === 'cold') return '免清洗，依克數直接分切擺盤享用。';
+          if (zone === 'steam') return '免清洗，電鍋外鍋加半杯水蒸熱約 5–8 分鐘，恢復鬆軟溫熱口感。';
+          return '免清洗，以 170°C 烘烤／氣炸 3–5 分鐘（或平底鍋乾烙 1–2 分鐘）至外層微酥回溫。';
+        }
+
+        // 6. 熟飯、雜糧、薯泥、粥品 (rice, mash)
+        if (ct === 'rice' || ct === 'mash') {
+          if (zone === 'cold') return '將熟主食依克數盛裝塑形擺盤，可撒少許黑芝麻點綴即可享用。';
+          if (zone === 'steam') return '若為熟飯／雜糧蒸熱 5 分鐘回溫；若為生米或燕麥依比例加水煮熟至喜愛軟硬度。';
+          return '平底鍋少油微炒或 170°C 氣炸 5 分鐘增添表面焦香鍋氣。';
+        }
+
+        // 7. 麵條、冬粉、麵疙瘩 (noodle)
+        if (ct === 'noodle') {
+          if (zone === 'steam') return '滾水依包裝建議時間煮熟（約 3–6 分鐘）後撈起瀝乾，拌少許好油防沾黏。';
+          if (zone === 'cold') return '先以滾水煮熟後過冰開水瀝乾，再依料理方式拌入對應醬汁與配料即可。';
+          return '先煮至八分熟撈起瀝乾，再入鍋與蒜香或醬汁中大火快炒 1–2 分鐘入味。';
+        }
+
+        // 8. 豆腐、豆干、豆皮、天貝、熟豆類 (tofu, legume)
+        if (ct === 'tofu' || ct === 'legume') {
+          if (zone === 'cold') return '瀝去包裝水分（免用力搓洗），切塊擺盤後依料理方式淋上醬汁、蔥花或海鹽提味。';
+          if (zone === 'steam') return '水滾後清蒸 8–10 分鐘或滾水川燙 2–3 分鐘（滷製則以薄鹽醬油與香料小火慢滷 15 分鐘入味）。';
+          return '以廚房紙巾輕壓吸乾表面水分，中火乾煎或 180°C 氣炸 8–12 分鐘至表面金黃微酥。';
+        }
+
+        // 9. 根莖類澱粉 (root)
+        if (ct === 'root') {
+          if (zone === 'cold') return '請先刷洗外皮並蒸熟或煮熟放涼後再切塊擺盤，淋少許醬汁享用。';
+          if (zone === 'steam') return '外皮刷洗乾淨切塊，電鍋外鍋 1 杯水清蒸 15–20 分鐘（或滾水煮熟）至筷子可輕鬆穿透。';
+          return '洗淨切塊拌少許好油與海鹽，190°C 氣炸／烘烤 15–20 分鐘（或平底鍋煎熟）至外酥內鬆軟。';
+        }
+
+        // 10. 培根等即食/半熟肉品
+        if (nm.includes('培根')) {
+          if (zone === 'cold') return '請先確認已熟透再切段擺盤，或先以平底鍋乾煎逼油後放涼搭配沙拉享用。';
+          return '免額外加油，以平底鍋乾煎或 180°C 氣炸 4–6 分鐘逼出多餘油脂至微酥。';
+        }
+
+        // 11. 生鮮肉類、魚類、海鮮 (meat, fish, seafood)
+        if (ct === 'meat' || ct === 'fish' || ct === 'seafood') {
+          if (cookName === '舒肥低溫') return '以海鹽、黑胡椒調味入袋，設定 60–65°C 舒肥 45–60 分鐘，起鍋前大火快煎表面 30 秒上色。';
+          if (zone === 'cold') return '請確認為生食級品質再切片鮮食，或改以滾水川燙熟透冰鎮後再涼拌享用。';
+          if (zone === 'oven') return '廚房紙巾擦乾表面水分並以香料／醬料醃漬 10 分鐘，185°C 氣炸／烘烤 12–16 分鐘至熟透微焦。';
+          if (zone === 'pan') return '廚房紙巾吸乾水分，平底鍋少油中火兩面各煎 3–4 分鐘（海鮮約 2–3 分鐘）至金黃熟透，靜置 2 分鐘再切片。';
+          return '水滾後清蒸 10–12 分鐘（海鮮約 6–8 分鐘）或滾水川燙熟透；滷製則小火慢滷 30–40 分鐘入味。';
+        }
+
+        // 12. 蔬菜、沙拉、菇類、木耳、海帶、竹筍 (salad_veg, leafy_veg, mushroom_veg, seaweed)
+        if (ct === 'seaweed' || nm.includes('木耳') || nm.includes('竹筍')) {
+          if (zone === 'cold') return '洗淨後先以滾水川燙熟透，過冰水瀝乾再拌入對應醬汁涼拌享用。';
+          return cm.stepText;
+        }
+        if (ct === 'salad_veg') {
+          if (zone === 'cold') return '生鮮蔬果以飲用水洗淨並徹底瀝乾水分，切適口大小後直接擺盤或拌入對應醬汁提味。';
+          return cm.stepText;
+        }
+        return cm.stepText;
+      }
+
+      function renderStep5() {
+        const mObj = MEALS.find(m => m.id === state.meal);
+        const gObj = GOALS.find(g => g.id === state.goal);
+        document.getElementById('s5-meta-pill').textContent = `${mObj.emoji} ${mObj.name} · ${gObj.name}`;
+        document.getElementById('s5-count-pill').textContent = `🎯 已選 ${state.plate.length} / ${state.limitMode === 'normal' ? state.maxItems : '∞'} 樣`;
+        document.getElementById('btn-s5-toggle-lbl').textContent = state.showAnimeLabels ? '🏷️ 隱藏標示' : '🏷️ 顯示標示';
+        document.getElementById('chk-cook-kcal').checked = state.includeCookKcal;
+
+        document.getElementById('s5-cat-ctrls').innerHTML = CATS.map(cat => `
+          <div style="display:inline-flex;align-items:center;border:1.5px solid var(--border);border-radius:10px;background:#FFF;overflow:hidden;">
+            <button type="button" data-s5-catlock="${cat}" style="border:none;background:${state.catLocked[cat] ? 'var(--gold-bg)' : 'transparent'};padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;">
+              ${state.catLocked[cat] ? '🔒' : '🔓'} ${CAT_META[cat].label}
+            </button>
+            <button type="button" data-s5-catreroll="${cat}" style="border:none;border-left:1px solid var(--border);background:transparent;padding:5px 8px;font-size:12px;cursor:pointer;" title="重抽此類">🔄</button>
+          </div>
+        `).join('');
+
+        updateStep5Macros();
+        renderAnimeSVG();
+
+        document.getElementById('s5-dish-list').innerHTML = state.plate.map((it, idx) => {
+          const ing = ING_MAP.get(it.id);
+          if (!ing) return '';
+          const m = CAT_META[ing.cat];
+          const n = itemNut(it);
+          return `
+            <div class="dish-card ${it.locked ? 'locked' : ''}" data-dish-idx="${idx}">
+              <div class="dish-top">
+                <div class="dish-left">
+                  ${miniIconSVG(ing)}
+                  <div class="dish-meta">
+                    <div class="dish-name-row">
+                      <span class="dot" style="background:${m.color};"></span>
+                      <span class="dish-name-txt">${ing.name}</span>
+                    </div>
+                    <div class="dish-kcal-txt">${n.kcal} kcal</div>
+                  </div>
+                </div>
+                <div class="dish-actions">
+                  <button type="button" class="dish-act-pill ${it.locked ? 'is-locked' : ''}" data-dish-lock="${idx}">${it.locked ? '🔒 已鎖' : '🔓 鎖定'}</button>
+                  <button type="button" class="dish-act-pill" data-dish-reroll="${idx}">🔄 換</button>
+                  <button type="button" class="dish-del-btn" data-dish-del="${idx}" title="移除">×</button>
+                </div>
+              </div>
+              <div class="dish-bottom">
+                <select class="cook-sel" data-dish-cook="${idx}">
+                  ${buildCookSelectHTML(ing, it.cook)}
+                </select>
+                <div class="stepper-ctrl">
+                  <button type="button" class="step-btn" data-gstep="${idx}:-5">-</button>
+                  <span class="step-val-pill dish-g-val">${it.g}</span>
+                  <button type="button" class="step-btn" data-gstep="${idx}:5">+</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      function renderStep6() {
+        const mObj = MEALS.find(m => m.id === state.meal);
+        const gObj = GOALS.find(g => g.id === state.goal);
+        const tot = plateTotals();
+        const diff = tot.kcal - state.targetKcal;
+
+        document.getElementById('s6-top-pills').innerHTML = `
+          <span class="pill-btn" style="cursor:default;">${mObj.emoji} ${mObj.name}</span>
+          <span class="pill-btn" style="cursor:default;">${gObj.emoji} ${gObj.name}</span>
+          <span class="pill-btn" style="cursor:default;">共 ${state.plate.length} 道料理</span>
+        `;
+        document.getElementById('s6-total-kcal').textContent = tot.kcal;
+        document.getElementById('s6-kcal-diff').textContent = diff === 0 ? '精準達標' : (diff > 0 ? `比目標多 ${diff} kcal` : `比目標少 ${Math.abs(diff)} kcal`);
+
+        document.getElementById('s6-macro-boxes').innerHTML = `
+          <div class="s6-macro-box"><div style="font-size:12px;color:var(--terra);font-weight:700;">蛋白質</div><strong style="font-size:17px;">${tot.p}g</strong></div>
+          <div class="s6-macro-box"><div style="font-size:12px;color:#B07A18;font-weight:700;">碳水</div><strong style="font-size:17px;">${tot.c}g</strong></div>
+          <div class="s6-macro-box"><div style="font-size:12px;color:var(--forest);font-weight:700;">脂肪</div><strong style="font-size:17px;">${tot.f}g</strong></div>
+        `;
+
+        const lblBtn = document.getElementById('btn-s6-labels');
+        lblBtn.textContent = `🏷️ 標示：${state.showRealLabels ? '開' : '關'}`;
+        lblBtn.classList.toggle('active-terra', state.showRealLabels);
+
+        const mcBtn = document.getElementById('btn-s6-menucard');
+        mcBtn.textContent = `📋 合成菜單營養美圖：${state.includeMenuCard ? '開' : '關'}`;
+        mcBtn.classList.toggle('active-forest', state.includeMenuCard);
+
+        updateImgBanner();
+        requestAnimationFrame(renderRealPlatter);
+
+        document.getElementById('s6-detail-list').innerHTML = state.plate.map(it => {
+          const ing = ING_MAP.get(it.id);
+          if (!ing) return '';
+          const m = CAT_META[ing.cat];
+          const n = itemNut(it);
+          return `
+            <div class="s6-detail-row">
+              <div class="s6-detail-left">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="cat-tag ${m.cls}">${m.label}</span>
+                  <strong style="font-size:14px;">${ing.name}</strong>
+                  <span style="font-size:12px;color:var(--mid);">${it.cook} · ${it.g}g</span>
+                </div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">蛋 ${n.p}g · 碳 ${n.c}g · 脂 ${n.f}g</div>
+              </div>
+              <div class="s6-detail-right">${n.kcal} kcal</div>
+            </div>`;
+        }).join('');
+
+        // 廚房動線與料理步驟
+        const zones = { oven: [], pan: [], steam: [], cold: [] };
+        state.plate.forEach(it => {
+          const ing = ING_MAP.get(it.id);
+          if (!ing) return;
+          const cm = COOK_MAP.get(it.cook) || { zone: 'cold' };
+          zones[cm.zone].push({
+            name: ing.name,
+            g: it.g,
+            cook: it.cook,
+            tip: getCookingInstruction(ing, it.cook)
+          });
+        });
+
+        const zoneMeta = [
+          { key: 'oven', title: '🔥 烤箱 / 氣炸區' },
+          { key: 'pan', title: '🍳 平底鍋 / 舒肥區' },
+          { key: 'steam', title: '♨️ 清蒸 / 川燙區' },
+          { key: 'cold', title: '🥗 涼拌 / 鮮食擺盤區' }
+        ];
+
+        const kitchenCards = [
+          `<div class="kitchen-zone-card">
+            <div class="kitchen-zone-title">🔪 事前備料</div>
+            <div class="kitchen-dish-tip">依菜單秤量 ${state.plate.length} 樣食材；生鮮蔬果洗淨瀝乾切妥，肉類與海鮮可先以少許海鹽、黑胡椒靜置備用；油品、醬料、堅果與即食熟食無需清洗，直接備盤即可。</div>
+          </div>`
+        ];
+
+        zoneMeta.forEach(zm => {
+          const arr = zones[zm.key];
+          if (!arr.length) return;
+          kitchenCards.push(`
+            <div class="kitchen-zone-card">
+              <div class="kitchen-zone-title">${zm.title}</div>
+              ${arr.map(d => `
+                <div class="kitchen-dish-item">
+                  <div class="kitchen-dish-head">${d.name} ${d.g}g <span>（${d.cook}）</span></div>
+                  <div class="kitchen-dish-tip">${d.tip}</div>
+                </div>
+              `).join('')}
+            </div>
+          `);
+        });
+
+        document.getElementById('s6-kitchen-steps').innerHTML = kitchenCards.join('');
+      }
+
+      function renderModal() {
+        document.getElementById('modal-cat-tabs').innerHTML = CATS.map(c =>
+          `<button type="button" class="pill-btn ${state.modalCat === c ? 'active-forest' : ''}" data-mtab="${c}" style="padding:6px 4px;font-size:12px;">${CAT_META[c].label}</button>`
+        ).join('');
+
+        const q = state.modalSearch.trim().toLowerCase();
+        const inPlate = new Set(state.plate.map(x => x.id));
+        const list = INGREDIENTS.filter(x => !isAvoided(x) && (q ? x.name.toLowerCase().includes(q) : x.cat === state.modalCat));
+        document.getElementById('modal-ing-grid').innerHTML = list.map(x => {
+          const has = inPlate.has(x.id);
+          return `
+            <button type="button" class="ing-card ${has ? 'picked' : ''}" data-modal-add="${x.id}">
+              <div class="ing-card-top">
+                <strong style="font-size:13px;">${x.name}</strong>
+                ${has ? '<span class="ing-picked-tag">✓ 已加入</span>' : ''}
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-top:3px;">${x.kcal} kcal / 100g</div>
+            </button>`;
+        }).join('');
+      }
+
+      function goToStep(n) {
+        if (n < 1 || n > 6) return;
+        if (n >= 5 && !state.plate.length) {
+          if (!generatePlateFromStep4()) return;
+        }
+        state.step = n;
+        for (let i = 1; i <= 6; i++) {
+          document.getElementById(`sec-step-${i}`).classList.toggle('hidden', i !== n);
+        }
+        renderHeaderAndNav();
+        if (n === 1) renderStep1();
+        else if (n === 2) renderStep2();
+        else if (n === 3) renderStep3();
+        else if (n === 4) renderStep4();
+        else if (n === 5) renderStep5();
+        else if (n === 6) renderStep6();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* =========================================================
+         10. 全站事件委派綁定
+         ========================================================= */
+      document.getElementById('step-bar').addEventListener('click', e => {
+        const btn = e.target.closest('[data-goto]');
+        if (btn) goToStep(+btn.dataset.goto);
+      });
+
+      document.getElementById('btn-nav-prev').addEventListener('click', () => {
+        if (state.step > 1) goToStep(state.step - 1);
+      });
+      document.getElementById('btn-nav-next').addEventListener('click', () => {
+        if (state.step === 4) {
+          if (generatePlateFromStep4()) goToStep(5);
+        } else if (state.step === 6) {
+          state.plate = [];
+          state.pickedIds.clear();
+          goToStep(1);
+        } else {
+          goToStep(state.step + 1);
+        }
+      });
+
+      // Step 1
+      document.getElementById('sec-step-1').addEventListener('click', e => {
+        const m = e.target.closest('[data-meal]');
+        if (m) { state.meal = m.dataset.meal; renderStep1(); return; }
+        const md = e.target.closest('[data-mode]');
+        if (md) { state.mode = md.dataset.mode; renderStep1(); renderHeaderAndNav(); }
+      });
+
+      // Step 2
+      document.getElementById('sec-step-2').addEventListener('click', e => {
+        const g = e.target.closest('[data-goal]');
+        if (g) {
+          state.goal = g.dataset.goal;
+          const obj = GOALS.find(x => x.id === state.goal);
+          if (obj) state.targetKcal = obj.defKcal;
+          renderStep2(); return;
+        }
+        const pk = e.target.closest('[data-preset-kcal]');
+        if (pk) { state.targetKcal = +pk.dataset.presetKcal; renderStep2(); }
+      });
+      document.getElementById('s2-kcal-slider').addEventListener('input', e => {
+        state.targetKcal = +e.target.value;
+        document.getElementById('s2-kcal-val').textContent = state.targetKcal;
+      });
+
+      // Step 3
+      document.getElementById('sec-step-3').addEventListener('click', e => {
+        const t = e.target.closest('[data-avoid-tag]');
+        if (t) {
+          const id = t.dataset.avoidTag;
+          if (state.avoidTags.has(id)) state.avoidTags.delete(id); else state.avoidTags.add(id);
+          saveAvoidMemory(); renderStep3(); return;
+        }
+        const rmT = e.target.closest('[data-rm-tag]');
+        if (rmT) { state.avoidTags.delete(rmT.dataset.rmTag); saveAvoidMemory(); renderStep3(); return; }
+        const rmI = e.target.closest('[data-rm-id]');
+        if (rmI) { state.avoidIds.delete(+rmI.dataset.rmId); saveAvoidMemory(); renderStep3(); return; }
+        const addI = e.target.closest('[data-excl-id]');
+        if (addI) {
+          state.avoidIds.add(+addI.dataset.exclId);
+          saveAvoidMemory();
+          document.getElementById('s3-search').value = '';
+          document.getElementById('s3-search-res').innerHTML = '';
+          renderStep3();
+        }
+      });
+      document.getElementById('btn-s3-clear').addEventListener('click', () => {
+        state.avoidTags.clear(); state.avoidIds.clear();
+        saveAvoidMemory(); renderStep3(); toast('已清除全部忌口排除');
+      });
+      document.getElementById('s3-search').addEventListener('input', e => {
+        const q = e.target.value.trim().toLowerCase();
+        const box = document.getElementById('s3-search-res');
+        if (!q) { box.innerHTML = ''; return; }
+        const hits = INGREDIENTS.filter(x => x.name.toLowerCase().includes(q) && !state.avoidIds.has(x.id)).slice(0, 12);
+        box.innerHTML = hits.map(x => `<button type="button" class="pill-btn" data-excl-id="${x.id}" style="font-size:12px;padding:5px 10px;">+ 排除 ${x.name}</button>`).join('');
+      });
+
+      // Step 4
+      document.getElementById('s4-dynamic-body').addEventListener('click', e => {
+        const lim = e.target.closest('[data-limit]');
+        if (lim) { state.limitMode = lim.dataset.limit; renderStep4(); return; }
+        const rp = e.target.closest('[data-rpreset]');
+        if (rp) {
+          const v = rp.dataset.rpreset;
+          if (v === '6') { state.limitMode = 'normal'; state.maxItems = 6; state.counts = { p: 1, c: 1, f: 1, v: 3 }; }
+          else if (v === '8') { state.limitMode = 'normal'; state.maxItems = 8; state.counts = { p: 2, c: 2, f: 1, v: 3 }; }
+          else if (v === '10') { state.limitMode = 'normal'; state.maxItems = 10; state.counts = { p: 2, c: 2, f: 2, v: 4 }; }
+          else { state.limitMode = 'unlimited'; }
+          renderStep4(); return;
+        }
+        const ms = e.target.closest('[data-maxstep]');
+        if (ms) { state.maxItems = Math.max(4, Math.min(20, state.maxItems + +ms.dataset.maxstep)); renderStep4(); return; }
+        const cs = e.target.closest('[data-catstep]');
+        if (cs) {
+          const [cat, delta] = cs.dataset.catstep.split(':');
+          state.counts[cat] = Math.max(0, Math.min(30, (state.counts[cat] || 0) + +delta));
+          renderStep4(); return;
+        }
+        const cl = e.target.closest('[data-catlock]');
+        if (cl) { const c = cl.dataset.catlock; state.catLocked[c] = !state.catLocked[c]; renderStep4(); return; }
+
+        if (e.target.id === 'btn-s4-parse') {
+          const ta = document.getElementById('s4-fridge-text');
+          state.fridgeText = ta ? ta.value : '';
+          const tokens = state.fridgeText.split(/[\s,，、;；\n]+/).map(s => s.trim()).filter(Boolean);
+          let added = 0;
+          tokens.forEach(tk => {
+            const hit = INGREDIENTS.find(x => !isAvoided(x) && (x.name.includes(tk) || tk.includes(x.name)));
+            if (hit && !state.pickedIds.has(hit.id)) { state.pickedIds.add(hit.id); added++; }
+          });
+          renderStep4();
+          toast(added > 0 ? `智慧辨識並加入了 ${added} 樣食材` : '未找到對應食材，可直接從下方點選');
+          return;
+        }
+        if (e.target.id === 'btn-s4-autofill') { state.fridgeAutoFill = !state.fridgeAutoFill; renderStep4(); return; }
+        if (e.target.id === 'btn-s4-clear-picked') { state.pickedIds.clear(); renderStep4(); return; }
+        const up = e.target.closest('[data-unpick]');
+        if (up) { state.pickedIds.delete(+up.dataset.unpick); renderStep4(); return; }
+        const tab = e.target.closest('[data-s4tab]');
+        if (tab) { state.s4CatTab = tab.dataset.s4tab; state.s4Search = ''; renderStep4(); return; }
+        const pk = e.target.closest('[data-pick-ing]');
+        if (pk) {
+          const id = +pk.dataset.pickIng;
+          if (state.pickedIds.has(id)) state.pickedIds.delete(id); else state.pickedIds.add(id);
+          renderStep4();
+        }
+      });
+      document.getElementById('s4-dynamic-body').addEventListener('input', e => {
+        if (e.target.id === 's4-max-slider') { state.maxItems = +e.target.value; renderStep4(); }
+        else if (e.target.id === 's4-fridge-text') { state.fridgeText = e.target.value; }
+        else if (e.target.id === 's4-search') { state.s4Search = e.target.value; renderStep4(); }
+      });
+
+      // Step 5 (原地 DOM 更新克數步進器與料理下拉選單，零卡頓)
+      document.getElementById('chk-cook-kcal').addEventListener('change', e => {
+        state.includeCookKcal = e.target.checked;
+        document.querySelectorAll('#s5-dish-list .dish-card').forEach(card => {
+          const idx = +card.dataset.dishIdx;
+          if (state.plate[idx]) {
+            card.querySelector('.dish-kcal-txt').textContent = `${itemNut(state.plate[idx]).kcal} kcal`;
+          }
+        });
+        updateStep5Macros();
+      });
+
+      document.getElementById('sec-step-5').addEventListener('click', e => {
+        if (e.target.id === 'btn-s5-toggle-lbl') {
+          state.showAnimeLabels = !state.showAnimeLabels;
+          document.getElementById('btn-s5-toggle-lbl').textContent = state.showAnimeLabels ? '🏷️ 隱藏標示' : '🏷️ 顯示標示';
+          renderAnimeSVG(); return;
+        }
+        if (e.target.id === 'btn-s5-reroll') {
+          const used = new Set(state.plate.filter(it => it.locked || state.catLocked[ING_MAP.get(it.id).cat]).map(it => it.id));
+          state.plate.forEach(it => {
+            const ing = ING_MAP.get(it.id);
+            if (it.locked || state.catLocked[ing.cat]) return;
+            const pick = pickRandomFrom(getPool(ing.cat), 1, used)[0];
+            if (pick) { used.add(pick.id); it.id = pick.id; it.cook = pickCompatibleCook(pick); }
+          });
+          balanceWeights(); renderStep5(); return;
+        }
+        if (e.target.id === 'btn-s5-cook') {
+          state.plate.forEach(it => {
+            if (!it.locked) {
+              const ing = ING_MAP.get(it.id);
+              if (ing) it.cook = pickCompatibleCook(ing);
+            }
+          });
+          renderStep5(); return;
+        }
+        if (e.target.id === 'btn-s5-balance') { balanceWeights(); renderStep5(); toast('已依目標熱量重新配重'); return; }
+        if (e.target.id === 'btn-s5-add') {
+          document.getElementById('add-modal').classList.remove('hidden');
+          renderModal(); return;
+        }
+        const cl = e.target.closest('[data-s5-catlock]');
+        if (cl) { const c = cl.dataset.s5Catlock; state.catLocked[c] = !state.catLocked[c]; renderStep5(); return; }
+        const cr = e.target.closest('[data-s5-catreroll]');
+        if (cr) {
+          const cat = cr.dataset.s5Catreroll;
+          const used = new Set(state.plate.map(x => x.id));
+          state.plate.forEach(it => {
+            if (it.locked || ING_MAP.get(it.id).cat !== cat) return;
+            const pick = pickRandomFrom(getPool(cat), 1, used)[0];
+            if (pick) { used.add(pick.id); it.id = pick.id; it.cook = pickCompatibleCook(pick); }
+          });
+          balanceWeights(); renderStep5(); return;
+        }
+        const gs = e.target.closest('[data-gstep]');
+        if (gs) {
+          const [idxStr, deltaStr] = gs.dataset.gstep.split(':');
+          const idx = +idxStr, delta = +deltaStr;
+          const it = state.plate[idx];
+          if (!it) return;
+          it.g = Math.max(5, Math.min(350, it.g + delta));
+          const card = gs.closest('.dish-card');
+          if (card) {
+            card.querySelector('.dish-g-val').textContent = it.g;
+            card.querySelector('.dish-kcal-txt').textContent = `${itemNut(it).kcal} kcal`;
+          }
+          updateStep5Macros();
+          renderAnimeSVG();
+          return;
+        }
+        const dl = e.target.closest('[data-dish-lock]');
+        if (dl) { const i = +dl.dataset.dishLock; state.plate[i].locked = !state.plate[i].locked; renderStep5(); return; }
+        const dr = e.target.closest('[data-dish-reroll]');
+        if (dr) {
+          const i = +dr.dataset.dishReroll;
+          const cur = ING_MAP.get(state.plate[i].id);
+          const used = new Set(state.plate.map(x => x.id));
+          const pick = pickRandomFrom(getPool(cur.cat), 1, used)[0];
+          if (pick) { state.plate[i].id = pick.id; state.plate[i].cook = pickCompatibleCook(pick); renderStep5(); }
+          return;
+        }
+        const dd = e.target.closest('[data-dish-del]');
+        if (dd) { state.plate.splice(+dd.dataset.dishDel, 1); renderStep5(); }
+      });
+
+      document.getElementById('s5-dish-list').addEventListener('change', e => {
+        const sel = e.target.closest('[data-dish-cook]');
+        if (!sel) return;
+        const idx = +sel.dataset.dishCook;
+        state.plate[idx].cook = sel.value;
+        const card = sel.closest('.dish-card');
+        if (card) {
+          card.querySelector('.dish-kcal-txt').textContent = `${itemNut(state.plate[idx]).kcal} kcal`;
+        }
+        updateStep5Macros();
+      });
+
+      // Step 5 加菜彈窗
+      document.getElementById('btn-close-modal').addEventListener('click', () => {
+        document.getElementById('add-modal').classList.add('hidden');
+      });
+      document.getElementById('modal-search').addEventListener('input', e => {
+        state.modalSearch = e.target.value; renderModal();
+      });
+      document.getElementById('add-modal').addEventListener('click', e => {
+        if (e.target.id === 'add-modal') { document.getElementById('add-modal').classList.add('hidden'); return; }
+        const mt = e.target.closest('[data-mtab]');
+        if (mt) { state.modalCat = mt.dataset.mtab; state.modalSearch = ''; document.getElementById('modal-search').value = ''; renderModal(); return; }
+        const ma = e.target.closest('[data-modal-add]');
+        if (ma) {
+          const id = +ma.dataset.modalAdd;
+          const exIdx = state.plate.findIndex(x => x.id === id);
+          if (exIdx >= 0) { state.plate.splice(exIdx, 1); toast('已從餐盤移除'); }
+          else {
+            const ing = ING_MAP.get(id);
+            state.plate.push({ id, g: ing.defG, cook: pickCompatibleCook(ing), locked: false });
+            toast(`已加入 ${ing.name}`);
+          }
+          renderModal(); renderStep5();
+        }
+      });
+
+      // Step 6 互動與視覺特徵自動辨識選圖
+      document.getElementById('btn-s6-nudge').addEventListener('click', () => {
+        state.plateSeed++; renderRealPlatter();
+      });
+      document.getElementById('btn-s6-labels').addEventListener('click', () => {
+        state.showRealLabels = !state.showRealLabels; renderStep6();
+      });
+      document.getElementById('btn-s6-menucard').addEventListener('click', () => {
+        state.includeMenuCard = !state.includeMenuCard; renderStep6();
+      });
+      document.getElementById('btn-s6-pick-imgs').addEventListener('click', () => {
+        const inp = document.getElementById('manual-img-input');
+        inp.value = ''; inp.click();
+      });
+      document.getElementById('s6-img-pills').addEventListener('click', e => {
+        const pill = e.target.closest('[data-imgpill]');
+        if (!pill) return;
+        pendingSingleKey = pill.dataset.imgpill;
+        const inp = document.getElementById('single-img-input');
+        inp.value = ''; inp.click();
+      });
+
+      document.getElementById('single-img-input').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f || !pendingSingleKey) return;
+        const key = pendingSingleKey;
+        const img = new Image();
+        img.onload = () => {
+          loadedImgs[key] = img;
+          cutoutCache.clear();
+          updateImgBanner();
+          requestAnimationFrame(renderRealPlatter);
+          toast(`已單獨替換 ${key} 素材圖`);
+        };
+        img.src = URL.createObjectURL(f);
+      });
+
+      document.getElementById('manual-img-input').addEventListener('change', async e => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        toast('正在辨識素材圖特徵並自動歸位...');
+
+        const loadedList = await Promise.all(files.map(f => new Promise(resolve => {
+          const img = new Image();
+          img.onload = () => resolve({ file: f, img });
+          img.onerror = () => resolve(null);
+          img.src = URL.createObjectURL(f);
+        })));
+        const valid = loadedList.filter(Boolean);
+        if (!valid.length) return;
+
+        const matchedKeys = new Set();
+        const unmatchedImgs = [];
+        valid.forEach(item => {
+          const base = normalizeFileKey(item.file.name);
+          const key = IMG_KEYS.find(k => k === base);
+          if (key && !matchedKeys.has(key)) {
+            loadedImgs[key] = item.img;
+            matchedKeys.add(key);
+          } else {
+            unmatchedImgs.push(item.img);
+          }
+        });
+
+        let autoMatchedCount = 0;
+        if (unmatchedImgs.length > 0) {
+          const availKeys = IMG_KEYS.filter(k => !matchedKeys.has(k));
+          const autoAssigned = autoMatchUnmatchedImages(unmatchedImgs, availKeys);
+          Object.keys(autoAssigned).forEach(k => {
+            loadedImgs[k] = autoAssigned[k];
+            autoMatchedCount++;
+          });
+        }
+
+        cutoutCache.clear();
+        updateImgBanner();
+        requestAnimationFrame(renderRealPlatter);
+
+        if (autoMatchedCount > 0) {
+          toast(`✨ 視覺辨識完成！已自動歸位 ${matchedKeys.size + autoMatchedCount} 張素材圖`);
+        } else {
+          toast(`✓ 已依檔名精準載入 ${matchedKeys.size} 張素材圖`);
+        }
+      });
+
+      // Step 6 儲存照片彈窗
+      document.getElementById('btn-s6-save').addEventListener('click', () => {
+        state.includeMenuCard = true;
+        refreshSaveModalPreview();
+        document.getElementById('save-modal').classList.remove('hidden');
+      });
+      document.getElementById('btn-sm-labels').addEventListener('click', () => {
+        state.showRealLabels = !state.showRealLabels;
+        refreshSaveModalPreview();
+      });
+      document.getElementById('btn-sm-menucard').addEventListener('click', () => {
+        state.includeMenuCard = !state.includeMenuCard;
+        refreshSaveModalPreview();
+      });
+      document.getElementById('btn-sm-download').addEventListener('click', () => {
+        try {
+          const canvas = document.getElementById('real-canvas');
+          const a = document.createElement('a');
+          a.download = `暖桌食光_專屬菜單_${Date.now()}.png`;
+          a.href = canvas.toDataURL('image/png');
+          a.click();
+          toast('已下載無損 PNG 專屬菜單美圖');
+        } catch (err) {
+          toast('下載受限，請直接長按上方圖片儲存至相簿');
+        }
+      });
+      const closeSaveModal = () => document.getElementById('save-modal').classList.add('hidden');
+      document.getElementById('btn-sm-close').addEventListener('click', closeSaveModal);
+      document.getElementById('btn-sm-close-top').addEventListener('click', closeSaveModal);
+      document.getElementById('save-modal').addEventListener('click', e => {
+        if (e.target.id === 'save-modal') closeSaveModal();
+      });
+
+      // Step 6 複製純文字菜單 (使用 execCommand 相容 iFrame 與 iOS)
+      document.getElementById('btn-s6-copy').addEventListener('click', () => {
+        const tot = plateTotals();
+        const mName = MEALS.find(m => m.id === state.meal).name;
+        const gName = GOALS.find(g => g.id === state.goal).name;
+        const lines = [
+          `🍽️ 暖桌食光 · ${mName}（${gName}）`,
+          `總計：${tot.kcal} kcal｜蛋白 ${tot.p}g · 碳水 ${tot.c}g · 脂肪 ${tot.f}g`,
+          '————————————',
+          ...state.plate.map(it => {
+            const ing = ING_MAP.get(it.id);
+            return `• [${CAT_META[ing.cat].label}] ${ing.name}（${it.cook}）${it.g}g — ${itemNut(it).kcal} kcal`;
+          })
+        ].join('\n');
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = lines;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          toast('已複製純文字菜單至剪貼簿');
+        } catch (err) {
+          toast('複製失敗，請手動選取');
+        }
+      });
+
+      document.getElementById('btn-s6-print').addEventListener('click', () => window.print());
+
+      // 初始化
+      preloadImgs();
+      goToStep(1);
+    });
+  </script>
+</body>
+</html>
